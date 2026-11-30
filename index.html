@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wellbeing Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, modern product feel — like a well-made health app
+   IDEA: a clean 3D model of your habits floating in a white studio, reacting live as you answer
+   PICTURE: glossy nodes and fine threads; the question's node glows, answers resize nodes and links
+   COLOUR and TYPE: white, ink #10151a, teal lasting, orange quick fix, red harm, violet loop, gold core; Inter Tight + Inter
+   LAYOUT: desktop quiz floats in the stage; phone quiz sits under a sticky model, controls move below */
+:root{color-scheme:light;--bg:#f5f6f8;--ink:#10151a;--soft:#5d6670;--line:#e6e8ec;--card:#ffffff;
+--teal:#0fa585;--coral:#ff6b3d;--red:#e5484d;--violet:#7c5cff;--gold:#f5a524}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:clamp(24px,4vw,48px) 0 18px}
+h1{font:700 clamp(30px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin:0 0 10px;text-wrap:balance}
+.lede{max-width:60ch;color:var(--soft);margin:0;font-size:16px}
+.stage{position:relative;height:min(76vh,720px);min-height:480px;background:#fff;border-radius:24px;overflow:hidden;touch-action:none;cursor:grab;box-shadow:0 1px 2px rgba(16,21,26,.04),0 12px 40px rgba(16,21,26,.07)}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;white-space:nowrap;font:600 12.5px Inter,sans-serif;padding:4px 10px 4px 8px;border-radius:99px;pointer-events:auto;cursor:pointer;border:0;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 1px 3px rgba(16,21,26,.12);transition:opacity .25s,background .2s,box-shadow .2s}
+.lbl i{width:7px;height:7px;border-radius:50%;flex:none}
+.lbl.core{font-size:14px;padding:6px 14px;background:var(--ink);color:#fff}
+.lbl.sel{background:var(--ink);color:#fff}
+.lbl.ask{background:var(--violet);color:#fff;box-shadow:0 0 0 5px rgba(124,92,255,.22)}
+.lbl.ask i{background:#fff!important}
+.chip{position:absolute;left:0;top:0;white-space:nowrap;font:600 11.5px Inter,sans-serif;padding:3px 9px;border-radius:99px;border:1.5px solid currentColor;background:#fff;pointer-events:auto;cursor:pointer;transition:opacity .2s}
+.chip.on{color:#fff!important}
+.controls{position:absolute;left:14px;right:14px;top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none;z-index:250}
+.seg{display:flex;gap:2px;background:rgba(243,244,246,.92);backdrop-filter:blur(8px);border-radius:12px;padding:3px;pointer-events:auto;flex-wrap:wrap}
+.seg[hidden]{display:none}
+.seg button{font:500 13px Inter,sans-serif;color:var(--soft);background:none;border:0;border-radius:9px;padding:0 12px;min-height:34px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,21,26,.12)}
+.controls.below{position:static;margin-top:12px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:2px 2px 4px;scrollbar-width:none}
+.controls.below::-webkit-scrollbar{display:none}
+.controls.below .seg{flex:none;flex-wrap:nowrap;background:#fff;box-shadow:0 1px 2px rgba(16,21,26,.06),0 0 0 1px var(--line)}
+.controls.below .seg button{min-height:38px}
+.controls.below .seg button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+body.quizzing .controls{display:none}
+button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.card{position:absolute;right:14px;top:66px;width:320px;max-height:calc(100% - 80px);overflow:auto;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 16px 40px rgba(16,21,26,.12);cursor:default;transition:opacity .25s,transform .25s;z-index:260}
+.card.hide{opacity:0;transform:translateY(8px);pointer-events:none}
+.card.below{position:relative;right:auto;top:auto;width:auto;max-height:none;margin-top:12px;padding:20px;backdrop-filter:none;box-shadow:0 1px 2px rgba(16,21,26,.04),0 8px 24px rgba(16,21,26,.06)}
+.card.below.hide{display:none}
+.x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:#f1f2f4;color:var(--soft);font-size:18px;cursor:pointer;line-height:1}
+.tag{display:inline-flex;align-items:center;gap:6px;font:600 12px Inter,sans-serif;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.card h2{font:700 22px/1.15 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 6px;padding-right:36px}
+.card p{margin:0 0 12px;color:var(--soft);font-size:14.5px}
+.card h3{font:600 12px Inter,sans-serif;color:var(--soft);margin:16px 0 4px}
+.rel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:10px 8px;cursor:pointer;font:inherit;color:inherit}
+.rel:hover{background:#f5f6f8}
+.rel .pill{font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.rel b{font-size:14.5px;font-weight:600}
+.rel span{grid-column:2;font-size:13.5px;color:var(--soft)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 15px Inter,sans-serif;margin:4px 0 10px}
+.flow .arrow{color:var(--soft)}
+.bars{display:grid;gap:8px;margin:6px 0 4px}
+.bar{display:grid;grid-template-columns:78px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px;color:var(--soft)}
+.bar div{height:8px;background:#eef0f3;border-radius:4px;overflow:hidden}.bar div i{display:block;height:100%;border-radius:4px}
+.bar em{font-style:normal;text-align:right}
+.back{margin-top:10px;font:500 13.5px Inter,sans-serif;border:0;background:#f1f2f4;border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;color:var(--ink)}
+.hint{position:absolute;left:16px;bottom:14px;font-size:12.5px;color:#8a929b;pointer-events:none}
+.toast{position:absolute;left:14px;bottom:14px;max-width:min(340px,calc(100% - 28px));background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(16,21,26,.16);font-size:14px;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;z-index:320}
+.toast.show{opacity:1;transform:none}
+.toast span{display:block;font-size:12.5px;color:var(--soft);margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;padding:18px 4px 6px;font-size:14px;color:var(--soft)}
+.legend b{color:var(--ink);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:4px;border-radius:2px;display:inline-block;flex:none}
+.notes{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));padding:36px 0 12px}
+.notes h2{font:700 21px/1.2 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.notes p{margin:0;color:var(--soft);max-width:60ch}
+.fine{font-size:13px;color:#8a929b;padding:18px 0 40px}
+.quiz{background:#fff;border-radius:24px;padding:clamp(20px,3vw,32px);margin-bottom:18px;box-shadow:0 1px 2px rgba(16,21,26,.04),0 12px 40px rgba(16,21,26,.07);scroll-margin-top:12px}
+.quiz h2{font:700 24px/1.15 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.quiz.inStage{position:absolute;right:14px;top:14px;bottom:14px;width:370px;margin:0;overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 40px rgba(16,21,26,.12);cursor:default;z-index:300}
+.quiz.inStage .qtext{font-size:22px}
+.quiz.live{margin:12px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:0 18px;min-height:46px;cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:#f1f2f4;color:var(--ink)}
+.qmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:8px;font-weight:500}
+.qmeta b{color:var(--violet);font-weight:600}
+.prog{height:6px;background:#eef0f3;border-radius:3px;overflow:hidden;margin-bottom:18px}.prog i{display:block;height:100%;background:var(--violet);border-radius:3px;transition:width .3s}
+.qtext{font:600 clamp(20px,3vw,26px)/1.25 "Inter Tight",sans-serif;letter-spacing:-.01em;margin:0 0 16px;max-width:32ch}
+.opts{display:grid;gap:10px;max-width:520px}
+.opt{text-align:left;font:500 16px Inter,sans-serif;padding:0 16px;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:#c9cdd4}.opt.picked{border-color:var(--violet);background:#f4f1ff}
+.livenote{font-size:13px;color:var(--soft);margin:14px 0 0}
+.results{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:18px 0 4px}
+.res{border:1px solid var(--line);border-radius:16px;padding:16px}
+.res h3{font:600 13px Inter,sans-serif;color:var(--soft);margin:0 0 10px}
+.res p{margin:0;font-size:15px}.res ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pill2{font:600 13px Inter,sans-serif;padding:4px 11px;border-radius:99px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.you{font:600 13.5px Inter,sans-serif;margin:-2px 0 10px}
+.sum-top{display:grid;gap:18px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;margin-bottom:18px}
+.takeaway{font:600 clamp(21px,2.6vw,28px)/1.25 "Inter Tight",sans-serif;letter-spacing:-.015em;margin:6px 0 0;text-wrap:balance}
+.balance{display:grid;gap:12px;background:#f7f8fa;border-radius:18px;padding:16px 18px}
+.bal{display:grid;gap:6px}
+.bal-h{display:flex;justify-content:space-between;font-size:14px;font-weight:600}.bal-h em{font-style:normal;font-weight:500;color:var(--soft)}
+.track{height:12px;background:#e9ebef;border-radius:6px;overflow:hidden}.track i{display:block;height:100%;border-radius:6px;transition:width .8s}
+.sum-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.panel{border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h3{font:600 14px Inter,sans-serif;margin:0 0 2px}.panel .sub{font-size:13px;color:var(--soft);margin:0 0 10px}
+.brow{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 6px;border:0;border-radius:10px;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.brow:hover{background:#f5f6f8}
+.brow b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .track{height:9px}
+.brow span{font-size:12.5px;font-weight:600;white-space:nowrap}
+.loops{display:grid;gap:10px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px;border-radius:14px}
+.chain .c{font:600 13px Inter,sans-serif;padding:5px 10px;border-radius:99px;background:#fff}
+.chain .ar{font-size:13px;opacity:.7}
+.chain .rt{font:600 12px Inter,sans-serif;margin-left:2px;opacity:.8}
+.lever{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:#f4f1ff;border:1px solid #7c5cff40;border-radius:18px;padding:18px;margin-top:14px}
+.lever .num{width:44px;height:44px;border-radius:14px;background:var(--violet);color:#fff;display:grid;place-items:center;font:700 20px "Inter Tight",sans-serif}
+.lever h3{font:700 18px/1.2 "Inter Tight",sans-serif;margin:0 0 4px}.lever p{margin:0;color:#3d3566;font-size:15px}
+.sec-h{font:600 13px Inter,sans-serif;color:var(--soft);margin:22px 0 10px}
+@media(max-width:700px){.sum-top{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:96px minmax(0,1fr) auto;gap:8px}.brow span{font-size:12px}}
+.fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);padding:24px;text-align:center}
+@media(max-width:700px){
+  .wrap{padding:0 12px}
+  header{padding:22px 4px 16px}
+  .lede{font-size:15px}
+  .stage{height:58vh;min-height:380px;border-radius:20px}
+  .stage.sticky{position:sticky;top:6px;z-index:20;height:44vh;min-height:280px}
+  .lbl{font-size:11px;padding:3px 8px 3px 6px;gap:5px}
+  .lbl.core{font-size:12.5px;padding:5px 11px}
+  .chip{font-size:10.5px;padding:2px 7px}
+  .hint{display:none}
+  .toast{left:10px;bottom:10px;font-size:13.5px}
+  .quiz{border-radius:20px;padding:20px 18px}
+  .quiz.live .qtext{font-size:19px;margin-bottom:12px}
+  .quiz.live .opt{min-height:48px}
+  .opts{max-width:none}
+  .quiz .row .btn{flex:1 1 auto}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;font-size:13px;padding:18px 4px 4px}
+  .legend span{flex-direction:column;align-items:flex-start;gap:5px}
+  .notes{padding-top:28px;gap:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>What really makes you feel better</h1>
+  <p class="lede">Drag to spin the network and pinch or scroll to zoom. Tap any node to open its card, then tap a link label to see how two things affect each other.</p>
+</header>
+
+<section class="quiz" id="quiz" aria-live="polite"></section>
+
+<div class="stage" id="stage" aria-label="Interactive 3D network of habits and wellbeing">
+  <div class="labels" id="labels"></div>
+  <div class="controls" id="controls">
+    <div class="seg" id="seg-mode" role="group" aria-label="Whose network" hidden>
+      <button data-m="all" aria-pressed="false">Everyone</button>
+      <button data-m="you" aria-pressed="true">You</button>
+    </div>
+    <div class="seg" role="group" aria-label="Time horizon">
+      <button id="h-now" aria-pressed="true">Tonight</button>
+      <button id="h-later" aria-pressed="false">A year on</button>
+    </div>
+    <div class="seg" role="group" aria-label="Show links">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="build" aria-pressed="false">Lasting</button>
+      <button data-f="spike" aria-pressed="false">Quick fixes</button>
+      <button data-f="loop" aria-pressed="false">Loops</button>
+    </div>
+  </div>
+  <div class="card" id="card" aria-live="polite"></div>
+  <div class="hint" id="hint">Drag to rotate · tap a node</div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<div class="legend">
+  <span><i class="sw" style="background:var(--teal)"></i><b>Lasting</b> builds slowly</span>
+  <span><i class="sw" style="background:var(--coral)"></i><b>Quick fix</b> spikes then fades</span>
+  <span><i class="sw" style="background:var(--red)"></i><b>Harm</b> the delayed cost</span>
+  <span><i class="sw" style="background:var(--violet)"></i><b>Loop</b> pulls you to the next thing</span>
+</div>
+
+<section class="notes">
+  <div><h2>Why the quick fixes win tonight</h2><p>Scrolling, sugar and a drink pay out in minutes, so your brain learns to reach for them. But it adapts. Each hit buys a bit less, and the dip afterwards feeds anxiety, tiredness and cravings, which send you straight back for another one.</p></div>
+  <div><h2>Why the slow habits win in the end</h2><p>Sleep, movement, people, daylight, good food and purpose rarely feel amazing in the moment. They hold each other up, though. Exercise deepens sleep, sleep gives you energy to train, and friends make goals feel worth chasing. Over months they raise the baseline that every ordinary day starts from.</p></div>
+</section>
+<p class="fine">This is a simplified model for reflection, not medical advice. Link strengths are illustrative.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const HEX={long:0x0fa585,short:0xff6b3d,cost:0xe5484d,core:0xf5a524,build:0x0fa585,spike:0xff6b3d,harm:0xe5484d,fuel:0x7c5cff};
+const CSS={long:'#0fa585',short:'#ff6b3d',cost:'#e5484d',core:'#f5a524',build:'#0fa585',spike:'#ff6b3d',harm:'#e5484d',fuel:'#7c5cff'};
+const KIND={build:['Lasting link','The more consistently you do it, the stronger this link gets.'],spike:['Quick fix','Strong tonight, but it fades within hours.'],harm:['Delayed cost','Small at first, it builds up the more often it happens.'],fuel:['Loop','It pulls you towards the next habit, so the cycle feeds itself.']};
+const GROUP={core:'The core',long:'Lasting habit',short:'Quick fix',cost:'Hidden cost'};
+const ring=(y,r,deg)=>[r*Math.cos(deg*Math.PI/180),y,r*Math.sin(deg*Math.PI/180)];
+const N=[
+ {id:'wb',label:'Wellbeing',g:'core',p:[0,0,0],d:'Your baseline: how good an ordinary day feels before anything special happens. Everything here pushes it up or drags it down.'},
+ {id:'rel',label:'Relationships',g:'long',p:ring(2.8,5.2,0),d:'Close, regular contact with people you trust. Across decades of research it is the strongest single predictor of a happy life.'},
+ {id:'exe',label:'Exercise',g:'long',p:ring(2.8,5.2,60),d:'Moving your body most days. The mood boost from one session is small; the boost from months of it is large.'},
+ {id:'slp',label:'Sleep',g:'long',p:ring(2.8,5.2,120),d:'Seven to nine hours at regular times. Sleep is when the brain resets its emotional balance.'},
+ {id:'pur',label:'Purpose',g:'long',p:ring(2.8,5.2,180),d:'Work, faith, craft or causes that feel meaningful. It gives the day a direction beyond pleasure.'},
+ {id:'nat',label:'Daylight & nature',g:'long',p:ring(2.8,5.2,240),d:'Time outside, especially morning light. It anchors your body clock and lowers stress.'},
+ {id:'food',label:'Real food',g:'long',p:ring(2.8,5.2,300),d:'Mostly whole foods at regular times. Steady blood sugar means steadier mood and energy.'},
+ {id:'scr',label:'Scrolling',g:'short',p:ring(-2.4,5.2,30),d:'Endless feeds built on novelty. Each swipe might bring something new, which is exactly what keeps you swiping.'},
+ {id:'junk',label:'Junk food',g:'short',p:ring(-2.4,5.2,90),d:'Sugar, fat and salt engineered for a fast reward, followed by a fast crash.'},
+ {id:'alc',label:'Alcohol',g:'short',p:ring(-2.4,5.2,150),d:'Calms you for an evening by boosting GABA, then rebounds into next-day anxiety and broken sleep.'},
+ {id:'late',label:'Late nights',g:'short',p:ring(-2.4,5.2,210),d:'Staying up for "me time" feels like freedom tonight. Tomorrow you pay for it.'},
+ {id:'binge',label:'Binge-watching',g:'short',p:ring(-2.4,5.2,270),d:'Zero-effort escape. Autoplay decides when you stop, which is usually later than you meant.'},
+ {id:'shop',label:'Impulse buying',g:'short',p:ring(-2.4,5.2,330),d:'The buzz comes from anticipation and fades soon after the parcel arrives.'},
+ {id:'anx',label:'Anxiety',g:'cost',p:ring(-6.2,2.6,60),d:'A raised baseline of worry and restlessness. It is a cost of several quick fixes, and it also drives you back to them.'},
+ {id:'tired',label:'Low energy',g:'cost',p:ring(-6.2,2.6,180),d:'Sluggish, foggy days. Short sleep and sugar crashes cause it, and it makes the healthy options feel impossible.'},
+ {id:'crave',label:'Cravings',g:'cost',p:ring(-6.2,2.6,300),d:'Tolerance. After lots of easy hits, normal life feels flat, so you want more of the hit.'}
+];
+const W={build:[.3,1],spike:[1,.2],harm:[.25,1],fuel:[.55,.95]};
+const E=[
+ ['rel','wb','build','lifts','Close ties buffer stress and lift mood for years. People with strong relationships recover faster from bad days.'],
+ ['exe','wb','build','lifts','Regular movement releases endorphins and, over weeks, eases low mood and anxiety about as well as some first-line treatments.'],
+ ['slp','wb','build','resets','Good sleep resets emotional balance every night, so small problems stay small.'],
+ ['pur','wb','build','gives meaning','Meaningful goals make days feel worth it, even the hard ones.'],
+ ['nat','wb','build','calms','Daylight and green space lower stress hormones and lift mood.'],
+ ['food','wb','build','steadies','Steady blood sugar means steadier mood, fewer energy crashes and less irritability.'],
+ ['exe','slp','build','deepens','Physical tiredness and a cooler body after exercise lead to deeper, longer sleep.'],
+ ['slp','exe','build','energises','Rested bodies have the energy and motivation to train, and recover faster afterwards.'],
+ ['nat','slp','build','sets clock','Morning light sets your body clock, so you get sleepy at the right time at night.'],
+ ['nat','exe','build','invites','Being outdoors turns movement into something you enjoy rather than a chore.'],
+ ['rel','pur','build','anchors','People give goals meaning and accountability. Purpose is often about someone else.'],
+ ['exe','rel','build','connects','Clubs, classes, pitches and walks are where many adult friendships start.'],
+ ['food','exe','build','fuels','Real food fuels training and helps your body recover.'],
+ ['slp','anx','build','eases','Sleep calms the brain’s threat system; one bad night can raise anxiety noticeably the next day.'],
+ ['exe','anx','build','eases','Exercise burns off stress hormones and gives anxious energy somewhere to go.'],
+ ['scr','wb','spike','quick hit','Novelty triggers small dopamine hits, so each swipe feels slightly rewarding.'],
+ ['junk','wb','spike','sugar rush','Sugar and fat give a fast lift in mood and energy.'],
+ ['alc','wb','spike','numbs','Alcohol boosts GABA, the brain’s calming signal, so stress melts for an evening.'],
+ ['late','wb','spike','feels free','Staying up feels like reclaiming time that belongs only to you.'],
+ ['binge','wb','spike','escape','Stories switch your mind off from worries with zero effort.'],
+ ['shop','wb','spike','buzz','Anticipating something new gives a dopamine buzz, mostly before it arrives.'],
+ ['alc','slp','harm','fragments','You fall asleep faster, but the second half of the night is broken and REM sleep is cut.'],
+ ['alc','anx','harm','rebounds','Your brain counters alcohol by turning calming signals down. When it wears off you are left on edge: “hangxiety”.'],
+ ['late','slp','harm','steals','Every late night takes from the sleep you need, and the debt adds up.'],
+ ['late','tired','harm','drains','Short sleep drains tomorrow’s energy and focus.'],
+ ['scr','rel','harm','crowds out','Time and attention on the feed come out of time with real people.'],
+ ['scr','crave','harm','builds tolerance','Constant novelty raises the bar, so ordinary moments start to feel dull.'],
+ ['junk','tired','harm','crashes','The blood sugar spike is followed by a crash that leaves you sluggish.'],
+ ['shop','anx','harm','regret','Spending you did not plan turns into regret and money worry.'],
+ ['binge','exe','harm','replaces','Hours on the couch are hours not moving.'],
+ ['tired','exe','harm','blocks','Low energy makes exercise feel impossible, even though it would help.'],
+ ['anx','wb','harm','lowers','A background hum of worry drags your baseline down.'],
+ ['tired','wb','harm','weighs on','Everything feels harder when you are running on empty.'],
+ ['crave','wb','harm','flattens','When you are used to big hits, ordinary pleasures feel flat.'],
+ ['scr','late','fuel','delays bed','“One more video” pushes bedtime back, night after night.'],
+ ['binge','late','fuel','autoplay','Autoplay removes the natural stopping point, so you stay up.'],
+ ['anx','scr','fuel','seeks distraction','Anxious minds reach for the phone to escape uncomfortable feelings.'],
+ ['anx','alc','fuel','self-soothes','Drinking to calm nerves works tonight and makes tomorrow’s anxiety worse.'],
+ ['tired','junk','fuel','craves energy','Tired brains crave quick sugar to get through the day.'],
+ ['crave','junk','fuel','pulls back','Cravings pull you back to the quick fix you’re used to.'],
+ ['crave','shop','fuel','chases buzz','Chasing the next small buzz, one basket at a time.']
+].map(([a,b,k,v,t],i)=>({i,a,b,k,v,t}));
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const stage=document.getElementById('stage'),labelsEl=document.getElementById('labels'),card=document.getElementById('card'),hint=document.getElementById('hint'),toast=document.getElementById('toast'),controls=document.getElementById('controls');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mqNarrow=matchMedia('(max-width:700px)');
+let horizon=0,filter='all',sel=null,selE=null;
+
+let you=false,P=null,R=null,A={},qi=-1,quizzing=false,backup=null;
+const hooks={apply(){renderCard()},pick(){},focus(){},flash(){}};
+const KEY='wbnet-answers';
+const Q=[
+ {id:'sleepH',n:'slp',cat:'Sleep',q:'On a typical night, how many hours do you sleep?',o:[['Under 6',0],['6–7',.4],['7–9',1],['9+',.7]]},
+ {id:'rested',n:'slp',cat:'Sleep',q:'How often do you wake up feeling rested?',o:[['Rarely',0],['Sometimes',.5],['Most days',1]]},
+ {id:'move',n:'exe',cat:'Exercise',q:'How many days a week do you move enough to get a bit out of breath?',o:[['None',0],['1–2 days',.35],['3–4 days',.75],['5 or more',1]]},
+ {id:'drinkDays',n:'alc',cat:'Alcohol',q:'How many days a week do you drink alcohol?',o:[['Never',0],['1 day',.35],['2–3 days',.7],['4 or more',1]]},
+ {id:'drinkAmt',n:'alc',cat:'Alcohol',q:'On those days, how many drinks do you usually have?',o:[['1–2',.6],['3–4',.85],['5 or more',1]],skip:a=>!a.drinkDays},
+ {id:'meaning',n:'pur',cat:'Purpose',q:'How often does your day feel worthwhile?',o:[['Rarely',0],['Sometimes',.5],['Most days',1]]},
+ {id:'people',n:'rel',cat:'Relationships',q:'This week, how many real conversations did you have with someone you’re close to?',o:[['None',0],['1–2',.5],['3 or more',1]]},
+ {id:'outside',n:'nat',cat:'Daylight & nature',q:'How often do you get outside in daylight for 15 minutes or more?',o:[['Rarely',0],['A few days a week',.5],['Most days',1]]},
+ {id:'food',n:'food',cat:'Food',q:'How many of your meals are mostly real, home-style food?',o:[['Few',0],['About half',.5],['Most',1]]},
+ {id:'screen',n:'scr',cat:'Screens',q:'Roughly how much time do you spend on your phone each day?',o:[['Under 2 hours',0],['2–4 hours',.5],['Over 4 hours',1]]},
+ {id:'lateScreen',n:'late',cat:'Late nights',q:'How often are you on a screen after you meant to go to sleep?',o:[['Rarely',0],['Sometimes',.5],['Most nights',1]]},
+ {id:'anx',n:'anx',cat:'How you feel',q:'Lately, how often do you feel anxious or on edge?',o:[['Rarely',0],['Sometimes',.5],['Often',1]]},
+ {id:'fix',n:'crave',cat:'How you feel',q:'When you’re stressed, how often do you reach for a quick fix like food, your phone, a drink or shopping?',o:[['Rarely',0],['Sometimes',.5],['Often',1]]}
+];
+const LONG=['rel','exe','slp','pur','nat','food'];
+const clamp=x=>Math.max(0,Math.min(1,x));
+const av=(...xs)=>{const k=xs.filter(x=>x!=null);return k.length?k.reduce((s,x)=>s+x,0)/k.length:null};
+function score(a){
+  const val=id=>{const q=Q.find(x=>x.id===id),o=q&&q.o[a[id]];return o?o[1]:null};
+  const p={slp:av(val('sleepH'),val('rested')),exe:val('move'),pur:val('meaning'),rel:val('people'),nat:val('outside'),food:val('food'),
+    scr:val('screen'),late:val('lateScreen'),anx:val('anx'),crave:val('fix')};
+  const dd=val('drinkDays');p.alc=dd==null?null:dd===0?0:dd*(val('drinkAmt')??.7);
+  p.shop=p.crave==null?null:p.crave*.8;p.binge=av(p.scr,p.crave);
+  p.junk=p.food==null&&p.crave==null?null:clamp((1-(p.food??.5))*.6+(p.crave??.3)*.4);
+  p.tired=p.slp==null&&p.junk==null?null:clamp((1-(p.slp??.6))*.7+(p.junk??.3)*.3);
+  const la=av(...LONG.map(id=>p[id])),ca=av(p.anx,p.tired,p.crave);
+  p.wb=la==null&&ca==null?null:clamp((la??.5)*.6+(1-(ca??.4))*.4);
+  return p;
+}
+function lvl(id){const x=P[id];
+  if(byId[id].g==='long'||byId[id].g==='core')return x>=.7?['Strong for you','#0fa585']:x>=.4?['Okay for you','#c98500']:['Needs care','#e5484d'];
+  return x>=.6?['A big part of your week','#e5484d']:x>=.3?['Sometimes for you','#c98500']:['Not much for you','#0fa585'];}
+const known=id=>you&&P&&P[id]!=null;
+const LOOPS=[
+ {ok:p=>p.anx>=.5&&p.scr>=.5&&p.late>=.5,c:['Anxiety','Scrolling','Late nights','Poor sleep'],t:'Anxiety → scrolling → late nights → poor sleep → more anxiety'},
+ {ok:p=>p.anx>=.5&&p.alc>=.35,c:['Anxiety','A drink to unwind','Broken sleep'],t:'Anxiety → a drink to unwind → broken sleep → next-day anxiety'},
+ {ok:p=>p.tired>=.5&&p.junk>=.5,c:['Low energy','Quick sugar','Crash'],t:'Low energy → quick sugar → crash → even lower energy'},
+ {ok:p=>p.late>=.5&&p.exe<.4,c:['Late nights','Low energy','Skipping exercise','Worse sleep'],t:'Late nights → low energy → skipping exercise → worse sleep'},
+ {ok:p=>p.crave>=.5,c:['Stress','Quick fix','Tolerance','Cravings'],t:'Stress → quick fix → tolerance → stronger cravings'}
+];
+const GOOD=[
+ {ok:p=>p.exe>=.7&&p.slp>=.7,c:['Exercise','Deeper sleep','More energy'],t:'Exercise and sleep are boosting each other'},
+ {ok:p=>p.rel>=.7&&p.pur>=.7,c:['Your people','Purpose','Motivation'],t:'Your people and your purpose hold each other up'},
+ {ok:p=>p.nat>=.7&&p.slp>=.7,c:['Daylight','Body clock','Better sleep'],t:'Daylight is helping set your body clock'}
+];
+const DRAG=['alc','scr','late','junk','binge','shop','anx','tired','crave'];
+const chain=(l,col,bg)=>`<div class="chain" style="background:${bg};color:${col}">${l.c.map(x=>`<span class="c">${x}</span>`).join('<span class="ar">→</span>')}<span class="rt">↻ repeats</span></div>`;
+const brow=id=>{const [w,c]=lvl(id),v=P[id];return `<button class="brow" data-n="${id}"><b>${byId[id].label}</b><div class="track"><i style="width:${Math.max(4,pct(v))}%;background:${c}"></i></div><span style="color:${c}">${w.replace(' for you','').replace('A big part of your week','A lot')}</span></button>`};
+const listJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function summary(){
+  const lift=av(...LONG.map(id=>P[id])),drag=av(...DRAG.map(id=>P[id]));
+  const strong=[...LONG].sort((a,b)=>P[b]-P[a]).filter(id=>P[id]>=.7).slice(0,2).map(id=>byId[id].label);
+  const top=[...DRAG].sort((a,b)=>P[b]-P[a])[0],topOn=P[top]>=.5;
+  const words=x=>x>=.7?'Strong':x>=.45?'Middling':'Weak';
+  return {lift,drag,text:`${strong.length?`${listJoin(strong)} ${strong.length>1?'are':'is'} holding you up.`:'None of your lasting habits are strong yet.'} ${topOn?`${byId[top].label} is pulling hardest the other way.`:'Not much is pulling you down.'}`,
+    lw:words(lift),dw:drag>=.6?'Strong':drag>=.35?'Middling':'Light'};
+}
+const TIPS={slp:'Pick a fixed wake-up time for the next two weeks, weekends included. An earlier, easier bedtime tends to follow.',
+ exe:'Add two 20-minute brisk walks or short sessions this week, and put them in your calendar like meetings.',
+ rel:'Message one person today and set a time to meet up or call this week.',
+ pur:'Write down one thing that matters to you beyond work and pleasure, and give it one protected hour this week.',
+ nat:'Get 10–15 minutes of daylight within an hour of waking, even on a grey morning.',
+ food:'Make one more meal a day from simple real food: some protein, some veg and something filling.',
+ alc:'Try two alcohol-free days a week, or swap the first drink of the evening for a non-alcoholic one.',
+ scr:'Set a daily limit on your top one or two apps, and keep your phone out of the bedroom.',
+ late:'Set a “screens off” alarm 45 minutes before bed and charge your phone outside the bedroom.',
+ junk:'Keep a quick, real snack to hand for the afternoon dip, like fruit, nuts or yoghurt.'};
+function analyse(p){
+  const out=id=>E.filter(e=>e.a===id&&e.k!=='spike').length;let best=null,bs=.25;
+  LONG.forEach(id=>{const s=(1-p[id])*(1+out(id)*.25);if(s>bs){bs=s;best=id}});
+  ['alc','scr','late','junk'].forEach(id=>{const s=p[id]*(1+out(id)*.25)*.9;if(s>bs){bs=s;best=id}});
+  return {strong:LONG.filter(id=>p[id]>=.7),weak:LONG.filter(id=>p[id]<.4),loops:LOOPS.filter(l=>l.ok(p)),good:GOOD.filter(g=>g.ok(p)),lever:best,care:A.anx===2||p.alc>=.85};
+}
+const quiz=document.getElementById('quiz');
+const vis=()=>Q.filter(q=>!(q.skip&&q.skip(A)));
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&typeof s==='object'?s:null}catch(e){return null}};
+const complete=a=>a&&Q.filter(q=>!(q.skip&&q.skip(a))).every(q=>a[q.id]!=null);
+const pills=(ids,c)=>ids.map(id=>`<span class="pill2" style="background:${c}1a;color:${c}">${byId[id].label}</span>`).join('');
+const go=el=>el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+
+function placeQuiz(){
+  if(quizzing){
+    if(mqNarrow.matches){stage.after(quiz);quiz.classList.remove('inStage');quiz.classList.add('live');stage.classList.add('sticky')}
+    else{stage.appendChild(quiz);quiz.classList.add('inStage');quiz.classList.remove('live');stage.classList.remove('sticky')}
+  } else {stage.before(quiz);quiz.classList.remove('inStage','live');stage.classList.remove('sticky')}
+}
+if(mqNarrow.addEventListener)mqNarrow.addEventListener('change',placeQuiz);
+
+let toastT=0;
+function showToast(main,changed){
+  if(!P||P[main]==null)return;
+  const [t,c]=lvl(main),others=changed.filter(id=>id!==main).map(id=>byId[id].label);
+  toast.innerHTML=`<b style="color:${c}">${byId[main].label}</b> · ${t}${others.length?`<span>Also updates ${others.join(', ')}</span>`:''}`;
+  toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),3400);
+}
+
+function renderQuiz(){
+  if(quizzing){
+    const qs=vis(),q=qs[qi],n=qs.length;
+    quiz.innerHTML=`<div class="qmeta"><span><b>●</b> ${q.cat}</span><span>${qi+1} of ${n}</span></div>
+    <div class="prog"><i style="width:${Math.round(qi/n*100)}%"></i></div>
+    <p class="qtext">${q.q}</p>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt${A[q.id]===i?' picked':''}" data-a="${i}">${o[0]}</button>`).join('')}</div>
+    <div class="row" style="margin-top:14px;justify-content:flex-start">${qi>0?'<button class="btn ghost" data-q="back">← Back</button>':''}<button class="btn ghost" data-q="cancel">Cancel</button></div>
+    ${qi===0?'<p class="livenote">Watch the model: each answer resizes that part of your network.</p>':''}`;
+    return;
+  }
+  if(R){
+    const S=summary();
+    const longSorted=[...LONG].sort((a,b)=>P[b]-P[a]),dragSorted=[...DRAG].sort((a,b)=>P[b]-P[a]);
+    quiz.innerHTML=`<div class="sum-top">
+      <div><span class="tag" style="background:#7c5cff1f;color:#7c5cff">Your snapshot</span><p class="takeaway">${S.text}</p></div>
+      <div class="balance">
+        <div class="bal"><div class="bal-h">What lifts you <em>${S.lw}</em></div><div class="track"><i style="width:${Math.max(4,pct(S.lift))}%;background:var(--teal)"></i></div></div>
+        <div class="bal"><div class="bal-h">What drags you down <em>${S.dw}</em></div><div class="track"><i style="width:${Math.max(4,pct(S.drag))}%;background:var(--red)"></i></div></div>
+      </div>
+    </div>
+    <div class="sum-grid">
+      <div class="panel"><h3>Your lasting habits</h3><p class="sub">Longer bar = stronger for you. Tap one to see it on the model.</p>${longSorted.map(brow).join('')}</div>
+      <div class="panel"><h3>Your quick fixes and costs</h3><p class="sub">Longer bar = a bigger part of your week.</p>${dragSorted.map(brow).join('')}</div>
+    </div>
+    ${R.loops.length||R.good.length?`<p class="sec-h">Loops running in your life</p><div class="loops">${R.loops.map(l=>chain(l,'#b42d30','#fdeeee')).join('')}${R.good.map(l=>chain(l,'#0b7a5f','#e6f6f1')).join('')}</div>
+    <p class="note">Red loops pull you down a little more each time round. Green loops lift you up a little more each time.</p>`:''}
+    <div class="lever"><div class="num">1</div><div>${R.lever?`<h3>Your biggest lever: ${byId[R.lever].label}</h3><p>${TIPS[R.lever]}</p>`:'<h3>Keep doing what works</h3><p>Your network looks balanced. Protect your sleep, people and movement, because they hold everything else up.</p>'}</div></div>
+    ${R.care?'<p class="note">If anxiety or drinking feels hard to manage, talking to your GP or someone you trust is a good next step.</p>':''}
+    <div class="row" style="justify-content:flex-start;margin-top:16px"><button class="btn" data-q="show">See it on the model</button><button class="btn ghost" data-q="start">Retake</button><button class="btn ghost" data-q="clear">Clear my answers</button></div>
+    <p class="note">Your answers are saved only on this device.</p>`;
+    return;
+  }
+  quiz.innerHTML=`<div class="row"><div><h2>Map your own network</h2><p class="lede">13 quick questions on sleep, drink, movement and meaning, about two minutes. The model lights up live as you answer. Your answers stay on this device.</p></div><button class="btn" data-q="start">Start</button></div>`;
+}
+function askCurrent(){const q=vis()[qi];hooks.focus(q?q.n:null)}
+function startQuiz(){
+  backup=load();A={};qi=0;quizzing=true;you=true;P=score(A);R=null;sel=null;selE=null;
+  document.body.classList.add('quizzing');toast.classList.remove('show');
+  placeQuiz();hooks.apply();renderQuiz();askCurrent();go(stage);
+}
+function endQuiz(){
+  quizzing=false;document.body.classList.remove('quizzing');hooks.focus(null);placeQuiz();
+}
+function finish(){
+  endQuiz();P=score(A);R=analyse(P);you=true;
+  try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}
+  hooks.apply();renderQuiz();go(quiz);
+}
+quiz.addEventListener('click',ev=>{
+  const nb=ev.target.closest('[data-n]');if(nb){you=true;hooks.apply();hooks.pick(nb.dataset.n);go(stage);return}
+  const b=ev.target.closest('[data-a],[data-q]');if(!b)return;
+  if(b.dataset.a!==undefined){
+    const q=vis()[qi],prev=P||{};A[q.id]=+b.dataset.a;if(q.id==='drinkDays'&&!A.drinkDays)delete A.drinkAmt;
+    P=score(A);
+    const changed=N.map(n=>n.id).filter(id=>{const x=prev[id],y=P[id];return y!=null&&(x==null||Math.abs(x-y)>.005)});
+    hooks.apply();hooks.flash(changed);showToast(q.n,changed);
+    const qs=vis(),next=qs.indexOf(q)+1;
+    if(next>=qs.length){setTimeout(finish,reduce?0:900);quiz.querySelectorAll('.opt').forEach(o=>o.disabled=true)}
+    else{qi=next;renderQuiz();askCurrent()}
+    return;
+  }
+  const a=b.dataset.q;
+  if(a==='start')startQuiz();
+  else if(a==='back'){qi=Math.max(0,qi-1);renderQuiz();askCurrent()}
+  else if(a==='cancel'){endQuiz();A=backup||{};if(complete(A)){P=score(A);R=analyse(P);you=true}else{A={};P=null;R=null;you=false}hooks.apply();renderQuiz()}
+  else if(a==='show'){you=true;hooks.apply();hooks.pick(R&&R.lever);go(stage)}
+  else if(a==='clear'){try{localStorage.removeItem(KEY)}catch(e){}A={};P=null;R=null;you=false;hooks.apply();renderQuiz()}
+});
+
+function visible(e){
+  if(filter==='build')return e.k==='build';
+  if(filter==='spike')return e.k==='spike';
+  if(filter==='loop')return e.k==='harm'||e.k==='fuel';
+  return true;
+}
+const pct=x=>Math.round(x*100);
+function renderCard(){
+  if(quizzing){card.classList.add('hide');return}
+  if(selE){
+    const e=selE,[kn,kd]=KIND[e.k];
+    card.innerHTML=`<button class="x" data-close aria-label="Close">×</button>
+    <span class="tag" style="background:${CSS[e.k]}1f;color:${CSS[e.k]}">${kn}</span>
+    <div class="flow"><span>${byId[e.a].label}</span><span class="arrow">→ ${e.v} →</span><span>${byId[e.b].label}</span></div>
+    <p>${e.t}</p><p>${kd}</p>
+    <h3>Strength of this link</h3>
+    <div class="bars">${[['Tonight',W[e.k][0]],['A year on',W[e.k][1]]].concat(known(e.a)?[['For you',P[e.a]]]:[]).map(([l,w])=>`<div class="bar">${l}<div><i style="width:${pct(w)}%;background:${CSS[e.k]}"></i></div><em>${pct(w)}%</em></div>`).join('')}</div>
+    <button class="back" data-go="${sel||e.a}">← Back to ${byId[sel||e.a].label}</button>`;
+  } else if(sel){
+    const n=byId[sel],links=E.filter(e=>(e.a===sel||e.b===sel)&&visible(e));
+    card.innerHTML=`<button class="x" data-close aria-label="Close">×</button>
+    <span class="tag" style="background:${CSS[n.g]}1f;color:${CSS[n.g]}">${GROUP[n.g]}</span>
+    <h2>${n.label}</h2>${known(sel)?`<div class="you" style="color:${lvl(sel)[1]}">${lvl(sel)[0]}</div>`:''}<p>${n.d}</p>${you&&R&&R.lever===sel?`<p><b>Your biggest lever:</b> ${TIPS[sel]}</p>`:''}
+    <h3>${links.length} relationship${links.length===1?'':'s'}. Tap one to see how they connect</h3>
+    ${links.map(e=>{const out=e.a===sel,other=out?e.b:e.a;return `<button class="rel" data-e="${e.i}"><span class="pill" style="background:${CSS[e.k]}">${out?e.v:'← '+e.v}</span><b>${out?'':'from '}${byId[other].label}</b><span>${e.t.split('. ')[0].replace(/\.$/,'')}.</span></button>`}).join('')}`;
+  } else if(you&&P){
+    card.innerHTML=`<button class="x" data-close aria-label="Close">×</button>
+    <span class="tag" style="background:#7c5cff1f;color:#7c5cff">Your network</span>
+    <h2>Your habits, mapped</h2>
+    <p>Bigger nodes play a bigger part in your week, and faded ones are missing. Thicker links are the ones most active for you. Tap any node to see how it shows up for you.</p>
+    ${R&&R.lever?`<h3>Your biggest lever</h3><button class="rel" data-go="${R.lever}"><span class="pill" style="background:#7c5cff">Lever</span><b>${byId[R.lever].label}</b><span>${TIPS[R.lever]}</span></button>`:''}
+    ${R&&R.loops.length?`<h3>Loops that look active</h3>${R.loops.map(l=>`<p style="margin:0 0 8px">${l.t}</p>`).join('')}`:''}`;
+  } else {
+    card.innerHTML=`<button class="x" data-close aria-label="Close">×</button>
+    <span class="tag" style="background:#f5a5241f;color:#b87400">How to read it</span>
+    <h2>Your wellbeing, wired up</h2>
+    <p>The core is your baseline mood. Lasting habits orbit above it and quick fixes below. Underneath are the costs that build up over time.</p>
+    <p>Tap a node to see its relationships, then switch to <b>A year on</b> and watch the quick-fix links fade while the costs grow.</p>
+    <h3>Start with</h3>${['alc','scr','slp','exe'].map(id=>`<button class="rel" data-go="${id}"><span class="pill" style="background:${CSS[byId[id].g]}">${GROUP[byId[id].g]}</span><b>${byId[id].label}</b></button>`).join('')}`;
+  }
+  card.classList.remove('hide');card.scrollTop=0;
+}
+card.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-go],[data-e],[data-close]');if(!t)return;
+  if(t.dataset.close!==undefined){if(selE||sel){sel=null;selE=null;update()}else card.classList.add('hide');return}
+  if(t.dataset.e!==undefined){selE=E[+t.dataset.e];update();return}
+  selE=null;sel=t.dataset.go;update();
+});
+let update=()=>renderCard();
+
+if(!window.THREE){stage.insertAdjacentHTML('beforeend','<div class="fallback">The 3D view could not load. Use the card to explore the links.</div>');renderCard();}
+else{
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0xffffff,1);
+renderer.outputEncoding=THREE.sRGBEncoding;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xffffff,16,32);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);
+let dist=18,camX=0;
+scene.add(new THREE.HemisphereLight(0xffffff,0xdfe3ea,.9));
+const key=new THREE.DirectionalLight(0xffffff,.9);key.position.set(5,10,8);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,.35);rim.position.set(-6,-4,-6);scene.add(rim);
+const world=new THREE.Group();scene.add(world);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(7.5,64),new THREE.MeshBasicMaterial({color:0xeef0f4,transparent:true,opacity:.7}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-7.4;world.add(floor);
+const halo=new THREE.Mesh(new THREE.SphereGeometry(1.35,32,20),new THREE.MeshBasicMaterial({color:0xf5a524,transparent:true,opacity:.12}));world.add(halo);
+
+const meshes={},labels={},chips={};
+N.forEach(n=>{
+  const r={core:.9,long:.48,short:.42,cost:.4}[n.g];
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,48,32),new THREE.MeshStandardMaterial({color:HEX[n.g],roughness:.28,metalness:.05,emissive:HEX[n.g],emissiveIntensity:.08,transparent:true}));
+  m.position.set(...n.p);m.userData={id:n.id,base:1,flash:0};world.add(m);meshes[n.id]=m;
+  const el=document.createElement('button');el.className='lbl '+n.g;
+  el.innerHTML=(n.g==='core'?'':`<i style="background:${CSS[n.g]}"></i>`)+n.label;
+  el.addEventListener('click',ev=>{ev.stopPropagation();pick(n.id)});labelsEl.appendChild(el);labels[n.id]=el;
+});
+
+const up=new THREE.Vector3(0,1,0);
+E.forEach(e=>{
+  const A=new THREE.Vector3(...byId[e.a].p),B=new THREE.Vector3(...byId[e.b].p);
+  const mid=A.clone().add(B).multiplyScalar(.5),dir=B.clone().sub(A);
+  const side=new THREE.Vector3().crossVectors(dir,up);if(side.lengthSq()<1e-4)side.set(1,0,0);
+  const ctrl=mid.clone().multiplyScalar(mid.length()<1.5?1:1.18).add(side.normalize().multiplyScalar(.7));
+  e.curve=new THREE.QuadraticBezierCurve3(A,ctrl,B);
+  e.mat=new THREE.MeshBasicMaterial({color:HEX[e.k],transparent:true,opacity:.6});
+  e.mesh=new THREE.Mesh(new THREE.BufferGeometry(),e.mat);world.add(e.mesh);
+  e.pulses=[0,.5].map(o=>{const p=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),new THREE.MeshBasicMaterial({color:HEX[e.k],transparent:true}));p.userData.t=o+Math.random()*.2;world.add(p);return p});
+  e.w=W[e.k][0];
+  const c=document.createElement('button');c.className='chip';c.textContent=e.v;c.style.color=CSS[e.k];c.style.opacity=0;c.style.pointerEvents='none';
+  c.addEventListener('click',ev=>{ev.stopPropagation();selE=selE===e?null:e;update()});labelsEl.appendChild(c);chips[e.i]=c;
+});
+function buildTubes(){E.forEach(e=>{e.mesh.geometry.dispose();e.mesh.geometry=new THREE.TubeGeometry(e.curve,32,.014+.05*e.w,8,false)})}
+buildTubes();
+
+let askId=null;
+function applyStyle(){
+  const lit=new Set();
+  E.forEach(e=>{
+    const on=visible(e),hot=selE?e===selE:(!sel||e.a===sel||e.b===sel);
+    if((sel||selE)&&hot&&on){lit.add(e.a);lit.add(e.b)}
+    let op=!on?0:hot?(sel||selE?.92:.28+.5*e.w):.06;
+    if(quizzing&&on&&!known(e.a))op=Math.min(op,.12);
+    e.mat.opacity=op;e.mesh.visible=op>0;
+    e.pulses.forEach(p=>{p.visible=!reduce&&on&&hot&&op>.2});
+    const showChip=on&&sel&&(e.a===sel||e.b===sel)&&(!selE||selE===e);
+    const c=chips[e.i];c.style.opacity=showChip?1:0;c.style.pointerEvents=showChip?'auto':'none';
+    c.classList.toggle('on',selE===e);c.style.background=selE===e?CSS[e.k]:'#fff';
+  });
+  N.forEach(n=>{
+    const m=meshes[n.id],dim=(sel||selE)&&!lit.has(n.id)&&n.id!==sel,k=known(n.id),pending=quizzing&&!k;
+    m.userData.base=k?(n.g==='core'?.75+.5*P.wb:.6+.75*P[n.id]):pending?.85:1;
+    m.material.opacity=dim?.18:pending?.3:(k&&n.g!=='core'&&P[n.id]<.25?.4:1);
+    labels[n.id].dataset.dim=dim||(pending&&n.id!==askId)?1:'';
+    labels[n.id].classList.toggle('sel',n.id===sel);labels[n.id].classList.toggle('ask',n.id===askId);
+  });
+  hint.textContent=sel?'Tap a link label to see the relationship':'Drag to rotate · tap a node';
+}
+let target=null;
+function focusOn(id){
+  const n=byId[id];if(!n||n.g==='core'){target=null;return}
+  const [x,,z]=n.p;let t=Math.atan2(-x,z);
+  while(t-rotY>Math.PI)t-=2*Math.PI;while(t-rotY<-Math.PI)t+=2*Math.PI;target=t;
+}
+function pick(id){if(quizzing)return;selE=null;sel=(id&&id!==sel)?id:null;if(sel)focusOn(sel);update()}
+update=()=>{renderCard();applyStyle()};
+
+function tw(e){const b=W[e.k][horizon];return known(e.a)?Math.max(.04,P[e.a]*(.35+.65*b)):b}
+function animateW(){
+  const from=E.map(e=>e.w),t0=performance.now(),dur=reduce?1:700;
+  (function step(t){const k=Math.min(1,(t-t0)/dur),ease=k*(2-k);E.forEach((e,i)=>e.w=from[i]+(tw(e)-from[i])*ease);buildTubes();applyStyle();
+    if(k<1)requestAnimationFrame(step)})(t0);
+}
+function setH(h){
+  horizon=h;document.getElementById('h-now').setAttribute('aria-pressed',h===0);document.getElementById('h-later').setAttribute('aria-pressed',h===1);
+  animateW();
+}
+const segMode=document.getElementById('seg-mode');
+segMode.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{you=b.dataset.m==='you';hooks.apply()});
+hooks.apply=()=>{segMode.hidden=!P||quizzing;segMode.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.m==='you')===you));animateW();update()};
+hooks.pick=id=>{if(id&&id!==sel)pick(id);else update()};
+hooks.focus=id=>{askId=id;if(id)focusOn(id);applyStyle()};
+hooks.flash=ids=>ids.forEach(id=>{meshes[id].userData.flash=1});
+document.getElementById('h-now').onclick=()=>setH(0);
+document.getElementById('h-later').onclick=()=>setH(1);
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
+
+let rotY=.4,rotX=.16,drag=null,idle=0;const pts=new Map();let pinch0=0;
+const ignore=ev=>ev.target.closest('.seg,.lbl,.chip,.card,.quiz');
+stage.addEventListener('pointerdown',ev=>{if(ignore(ev))return;stage.setPointerCapture(ev.pointerId);pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+  if(pts.size===1)drag={x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY};
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
+stage.addEventListener('pointermove',ev=>{if(!pts.has(ev.pointerId))return;pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0&&d){dist=Math.min(30,Math.max(9,dist*pinch0/d));pinch0=d}drag=null;return}
+  if(drag){rotY+=(ev.clientX-drag.x)*.008;rotX=Math.max(-1.1,Math.min(1.1,rotX+(ev.clientY-drag.y)*.006));drag.x=ev.clientX;drag.y=ev.clientY;idle=0;target=null}});
+const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+stage.addEventListener('pointerup',ev=>{
+  if(drag&&pts.size===1&&Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<6){
+    const r=stage.getBoundingClientRect();v2.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
+    ray.setFromCamera(v2,camera);const hit=ray.intersectObjects(Object.values(meshes))[0];
+    if(hit)pick(hit.object.userData.id);else if(sel||selE){sel=null;selE=null;update()}
+  }
+  pts.delete(ev.pointerId);if(pts.size<2)pinch0=0;if(!pts.size)drag=null});
+stage.addEventListener('pointercancel',ev=>{pts.delete(ev.pointerId);drag=null});
+stage.addEventListener('wheel',ev=>{ev.preventDefault();dist=Math.min(30,Math.max(9,dist*(1+ev.deltaY*.001)))},{passive:false});
+
+let narrow=null;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const nw=mqNarrow.matches;if(nw!==narrow){narrow=nw;dist=nw?23:18;
+    if(nw){stage.after(controls);controls.classList.add('below');controls.after(card);card.classList.add('below')}
+    else{stage.appendChild(controls);controls.classList.remove('below');stage.appendChild(card);card.classList.remove('below')}
+    placeQuiz()}}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+
+const tmp=new THREE.Vector3();let last=performance.now();
+function place(el,v,w,h,dy){const d=v.clone().applyMatrix4(camera.matrixWorldInverse).z;v.project(camera);
+  el.style.transform=`translate(-50%,-50%) translate(${((v.x*.5+.5)*w).toFixed(1)}px,${((-v.y*.5+.5)*h+dy).toFixed(1)}px)`;el.style.zIndex=Math.round(200+d*5);return d}
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;idle+=dt;
+  if(target!==null){rotY+=(target-rotY)*Math.min(1,dt*(reduce?60:4));if(Math.abs(target-rotY)<.002)target=null}
+  else if(!reduce&&!drag&&!sel&&!quizzing&&idle>1.5)rotY+=dt*.1;
+  world.rotation.set(rotX,rotY,0);
+  camX+=((quizzing&&!narrow?3:0)-camX)*Math.min(1,dt*4);
+  camera.position.set(camX,0,dist);camera.lookAt(camX,-.8,0);
+  if(!reduce)E.forEach(e=>{const sp=e.k==='spike'?.9:e.k==='build'?.25:.45;e.pulses.forEach(p=>{p.userData.t=(p.userData.t+dt*sp)%1;p.position.copy(e.curve.getPoint(p.userData.t));p.scale.setScalar(.6+e.w*.8)})});
+  halo.scale.setScalar(reduce?1:1+.05*Math.sin(t*.002));
+  N.forEach(n=>{const u=meshes[n.id].userData;
+    const pulse=n.id===askId&&!reduce?1+.14*Math.sin(t*.006):1,pop=1+.25*u.flash;
+    meshes[n.id].scale.setScalar(u.base*pulse*pop);
+    meshes[n.id].material.emissiveIntensity=.08+.8*u.flash+(n.id===askId?.25:0);
+    u.flash=Math.max(0,u.flash-dt*(reduce?10:1.1))});
+  renderer.render(scene,camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  N.forEach(n=>{const m=meshes[n.id];m.getWorldPosition(tmp);const r=m.geometry.parameters.radius;
+    const d=place(labels[n.id],tmp,w,h,n.g==='core'?0:r*m.scale.x*28+10);
+    const el=labels[n.id],important=n.id===askId||n.id===sel||n.g==='core'||m.userData.flash>0;
+    const behind=narrow&&!important&&d<-dist-1.2;
+    el.style.pointerEvents=behind||quizzing?'none':'auto';
+    el.style.opacity=behind?0:important?1:el.dataset.dim?.25:Math.max(.55,Math.min(1,1.7+(d+dist)/-9)).toFixed(2)});
+  if(sel)E.forEach(e=>{if(chips[e.i].style.opacity==='1'){tmp.copy(e.curve.getPoint(.5));world.localToWorld(tmp);place(chips[e.i],tmp,w,h,0)}});
+  requestAnimationFrame(frame);
+}
+update();requestAnimationFrame(frame);
+}
+{const s=load();if(complete(s)){A=s;P=score(A);R=analyse(P);you=true;hooks.apply()}}
+renderQuiz();
+}
+</script>
+</body>
+</html>
