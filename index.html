@@ -190,7 +190,6 @@ button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 <section class="notes">
   <div><h2>Why the quick fixes win tonight</h2><p>Scrolling, sugar and a drink pay out in minutes, so your brain learns to reach for them. But it adapts. Each hit buys a bit less, and the dip afterwards feeds anxiety, tiredness and cravings, which send you straight back for another one.</p></div>
   <div><h2>Why the slow habits win in the end</h2><p>Sleep, movement, people, daylight, good food and purpose rarely feel amazing in the moment. They hold each other up, though. Exercise deepens sleep, sleep gives you energy to train, and friends make goals feel worth chasing. Over months they raise the baseline that every ordinary day starts from.</p></div>
-  <div><h2>Looking forward, looking back</h2><p>Much of a trip’s happiness comes before it, in the anticipation, and after it, in the memories. People with a holiday coming up tend to be happier than those without one, but most are back to their usual level within a couple of weeks of returning. Savouring good times on purpose builds warmth and optimism. Getting stuck on “the good old days” does the opposite.</p></div>
 </section>
 <p class="fine">This is a simplified model for reflection, not medical advice. Link strengths are illustrative.</p>
 </div>
@@ -205,15 +204,12 @@ const GROUP={core:'The core',long:'Lasting habit',short:'Quick fix',cost:'Hidden
 const ring=(y,r,deg)=>[r*Math.cos(deg*Math.PI/180),y,r*Math.sin(deg*Math.PI/180)];
 const N=[
  {id:'wb',label:'Wellbeing',g:'core',p:[0,0,0],d:'Your baseline: how good an ordinary day feels before anything special happens. Everything here pushes it up or drags it down.'},
- {id:'rel',label:'Relationships',g:'long',p:ring(2.8,5.4,0),d:'Close, regular contact with people you trust. Across decades of research it is the strongest single predictor of a happy life.'},
- {id:'exe',label:'Exercise',g:'long',p:ring(2.8,5.4,40),d:'Moving your body most days. The mood boost from one session is small; the boost from months of it is large.'},
- {id:'slp',label:'Sleep',g:'long',p:ring(2.8,5.4,80),d:'Seven to nine hours at regular times. Sleep is when the brain resets its emotional balance.'},
- {id:'pur',label:'Purpose',g:'long',p:ring(2.8,5.4,120),d:'Work, faith, craft or causes that feel meaningful. It gives the day a direction beyond pleasure.'},
- {id:'nat',label:'Daylight & nature',g:'long',p:ring(2.8,5.4,160),d:'Time outside, especially morning light. It anchors your body clock and lowers stress.'},
- {id:'food',label:'Real food',g:'long',p:ring(2.8,5.4,200),d:'Mostly whole foods at regular times. Steady blood sugar means steadier mood and energy.'},
- {id:'ahead',label:'Looking forward',g:'long',p:ring(2.8,5.4,240),d:'Something planned that you can look forward to: a trip, a gig, a dinner, a visit. Anticipation is one of the most reliable mood boosters there is.'},
- {id:'new',label:'Travel & new things',g:'long',p:ring(2.8,5.4,280),d:'Travel, new places and first-time experiences. They break routine, and they are the moments that turn into lasting memories.'},
- {id:'mem',label:'Good memories',g:'long',p:ring(2.8,5.4,320),d:'Looking back on good times on purpose: photos, stories, old friends. Done this way, nostalgia builds warmth, meaning and optimism.'},
+ {id:'rel',label:'Relationships',g:'long',p:ring(2.8,5.2,0),d:'Close, regular contact with people you trust. Across decades of research it is the strongest single predictor of a happy life.'},
+ {id:'exe',label:'Exercise',g:'long',p:ring(2.8,5.2,60),d:'Moving your body most days. The mood boost from one session is small; the boost from months of it is large.'},
+ {id:'slp',label:'Sleep',g:'long',p:ring(2.8,5.2,120),d:'Seven to nine hours at regular times. Sleep is when the brain resets its emotional balance.'},
+ {id:'pur',label:'Purpose',g:'long',p:ring(2.8,5.2,180),d:'Work, faith, craft or causes that feel meaningful. It gives the day a direction beyond pleasure.'},
+ {id:'nat',label:'Daylight & nature',g:'long',p:ring(2.8,5.2,240),d:'Time outside, especially morning light. It anchors your body clock and lowers stress.'},
+ {id:'food',label:'Real food',g:'long',p:ring(2.8,5.2,300),d:'Mostly whole foods at regular times. Steady blood sugar means steadier mood and energy.'},
  {id:'scr',label:'Scrolling',g:'short',p:ring(-2.4,5.2,30),d:'Endless feeds built on novelty. Each swipe might bring something new, which is exactly what keeps you swiping.'},
  {id:'junk',label:'Junk food',g:'short',p:ring(-2.4,5.2,90),d:'Sugar, fat and salt engineered for a fast reward, followed by a fast crash.'},
  {id:'alc',label:'Alcohol',g:'short',p:ring(-2.4,5.2,150),d:'Calms you for an evening by boosting GABA, then rebounds into next-day anxiety and broken sleep.'},
@@ -268,14 +264,6 @@ const E=[
  ['tired','junk','fuel','craves energy','Tired brains crave quick sugar to get through the day.'],
  ['crave','junk','fuel','pulls back','Cravings pull you back to the quick fix you’re used to.'],
  ['crave','shop','fuel','chases buzz','Chasing the next small buzz, one basket at a time.'],
- ['ahead','wb','build','gives hope','Having something planned lifts mood for weeks before it happens. Much of a holiday’s happiness comes in the run-up.'],
- ['ahead','anx','build','eases','A bright spot on the calendar makes hard weeks feel more bearable.'],
- ['new','mem','build','creates','New places and first-time experiences are the ones that stick and become stories.'],
- ['new','rel','build','bonds','Shared adventures give people stories and in-jokes that bring them closer.'],
- ['new','ahead','build','gives a plan','Planning the next trip or experience gives you something to look forward to.'],
- ['mem','wb','build','warms','Looking back on good times on purpose lifts mood and makes life feel meaningful.'],
- ['mem','pur','build','gives meaning','Remembering what you have been through reminds you who you are and what matters.'],
- ['mem','ahead','build','inspires','Good memories fuel optimism and make you want to plan the next one.'],
  ['past','wb','harm','drags','Comparing today with “the good old days” makes the present feel flat.'],
  ['past','rel','harm','withdraws','Feeling low about how things used to be makes it easier to pull away from people.'],
  ['past','anx','harm','stirs','Going over and over the past feeds worry rather than settling it.'],
@@ -300,22 +288,20 @@ const Q=[
  {id:'meaning',n:'pur',cat:'Purpose',q:'How often does your day feel worthwhile?',o:[['Rarely',0],['Sometimes',.5],['Most days',1]]},
  {id:'people',n:'rel',cat:'Relationships',q:'This week, how many real conversations did you have with someone you’re close to?',o:[['None',0],['1–2',.5],['3 or more',1]]},
  {id:'outside',n:'nat',cat:'Daylight & nature',q:'How often do you get outside in daylight for 15 minutes or more?',o:[['Rarely',0],['A few days a week',.5],['Most days',1]]},
- {id:'aheadQ',n:'ahead',cat:'Looking forward',q:'Do you have something planned that you’re looking forward to in the next month or two?',o:[['Nothing planned',0],['Maybe, nothing fixed yet',.5],['Yes, something booked',1]]},
- {id:'newExp',n:'new',cat:'Travel & new things',q:'When did you last do something new or go somewhere new?',o:[['Can’t remember',0],['In the last year',.4],['In the last few months',.75],['In the last month',1]]},
- {id:'pastFeel',n:'mem',cat:'Memories',q:'When you think about the past, how does it usually leave you feeling?',o:[['Warm and grateful',1,0],['A mix of warm and wistful',.6,.4],['Stuck, wishing things were like before',.2,1],['I rarely think about it',.3,.1]]},
+ {id:'pastFeel',n:'past',cat:'Memories',q:'When you think about the past, how does it usually leave you feeling?',o:[['Warm and grateful',0],['A mix of warm and wistful',.4],['Stuck, wishing things were like before',1],['I rarely think about it',.1]]},
  {id:'food',n:'food',cat:'Food',q:'How many of your meals are mostly real, home-style food?',o:[['Few',0],['About half',.5],['Most',1]]},
  {id:'screen',n:'scr',cat:'Screens',q:'Roughly how much time do you spend on your phone each day?',o:[['Under 2 hours',0],['2–4 hours',.5],['Over 4 hours',1]]},
  {id:'lateScreen',n:'late',cat:'Late nights',q:'How often are you on a screen after you meant to go to sleep?',o:[['Rarely',0],['Sometimes',.5],['Most nights',1]]},
  {id:'anx',n:'anx',cat:'How you feel',q:'Lately, how often do you feel anxious or on edge?',o:[['Rarely',0],['Sometimes',.5],['Often',1]]},
  {id:'fix',n:'crave',cat:'How you feel',q:'When you’re stressed, how often do you reach for a quick fix like food, your phone, a drink or shopping?',o:[['Rarely',0],['Sometimes',.5],['Often',1]]}
 ];
-const LONG=['rel','exe','slp','pur','nat','food','ahead','new','mem'];
+const LONG=['rel','exe','slp','pur','nat','food'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const av=(...xs)=>{const k=xs.filter(x=>x!=null);return k.length?k.reduce((s,x)=>s+x,0)/k.length:null};
 function score(a){
   const val=(id,k=1)=>{const q=Q.find(x=>x.id===id),o=q&&q.o[a[id]];return o?o[k]:null};
   const p={slp:av(val('sleepH'),val('rested')),exe:val('move'),pur:val('meaning'),rel:val('people'),nat:val('outside'),food:val('food'),
-    ahead:val('aheadQ'),new:val('newExp'),mem:val('pastFeel'),past:val('pastFeel',2),
+    past:val('pastFeel'),
     scr:val('screen'),late:val('lateScreen'),anx:val('anx'),crave:val('fix')};
   const dd=val('drinkDays');p.alc=dd==null?null:dd===0?0:dd*(val('drinkAmt')??.7);
   p.shop=p.crave==null?null:p.crave*.8;p.binge=av(p.scr,p.crave);
@@ -340,8 +326,7 @@ const LOOPS=[
 const GOOD=[
  {ok:p=>p.exe>=.7&&p.slp>=.7,c:['Exercise','Deeper sleep','More energy'],t:'Exercise and sleep are boosting each other'},
  {ok:p=>p.rel>=.7&&p.pur>=.7,c:['Your people','Purpose','Motivation'],t:'Your people and your purpose hold each other up'},
- {ok:p=>p.nat>=.7&&p.slp>=.7,c:['Daylight','Body clock','Better sleep'],t:'Daylight is helping set your body clock'},
- {ok:p=>p.ahead>=.7&&p.mem>=.6&&p.new>=.4,c:['Plan something','Look forward to it','Do it with people','Savour the memory'],t:'Plan something → look forward to it → do it with people → savour the memory'}
+ {ok:p=>p.nat>=.7&&p.slp>=.7,c:['Daylight','Body clock','Better sleep'],t:'Daylight is helping set your body clock'}
 ];
 const DRAG=['alc','scr','late','junk','binge','shop','anx','tired','crave','past'];
 const chain=(l,col,bg)=>`<div class="chain" style="background:${bg};color:${col}">${l.c.map(x=>`<span class="c">${x}</span>`).join('<span class="ar">→</span>')}<span class="rt">↻ repeats</span></div>`;
@@ -365,9 +350,6 @@ const TIPS={slp:'Pick a fixed wake-up time for the next two weeks, weekends incl
  scr:'Set a daily limit on your top one or two apps, and keep your phone out of the bedroom.',
  late:'Set a “screens off” alarm 45 minutes before bed and charge your phone outside the bedroom.',
  junk:'Keep a quick, real snack to hand for the afternoon dip, like fruit, nuts or yoghurt.',
- ahead:'Put one thing in the calendar this week that you can look forward to: a day trip, a gig or dinner with friends. Booking it is what starts the anticipation.',
- new:'Try one new thing this month: a new walk, a new place, a class or a weekend away. Novelty is what turns ordinary weeks into memories.',
- mem:'Once a week, look back through photos or tell someone a story from a good time. Savouring on purpose builds warmth and optimism.',
  past:'When you catch yourself comparing now with “the good old days”, turn it into a plan: what from back then could you bring into the next month?'};
 function analyse(p){
   const out=id=>E.filter(e=>e.a===id&&e.k!=='spike').length;let best=null,bs=.25;
@@ -431,7 +413,7 @@ function renderQuiz(){
     <p class="note">Your answers are saved only on this device.</p>`;
     return;
   }
-  quiz.innerHTML=`<div class="row"><div><h2>Map your own network</h2><p class="lede">${Q.length} quick questions on sleep, drink, movement, meaning and the things you look forward to, about two minutes. The model lights up live as you answer. Your answers stay on this device.</p></div><button class="btn" data-q="start">Start</button></div>`;
+  quiz.innerHTML=`<div class="row"><div><h2>Map your own network</h2><p class="lede">${Q.length} quick questions on sleep, drink, movement and meaning, about two minutes. The model lights up live as you answer. Your answers stay on this device.</p></div><button class="btn" data-q="start">Start</button></div>`;
 }
 function askCurrent(){const q=vis()[qi];hooks.focus(q?q.n:null)}
 function startQuiz(){
