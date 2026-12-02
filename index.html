@@ -176,6 +176,15 @@ dialog.acct::backdrop{background:rgba(16,21,26,.45)}
 .about p{margin:0 0 10px;color:var(--soft);max-width:62ch}
 .about a{color:var(--ink);font-weight:600}
 @media(max-width:700px){.about{grid-template-columns:minmax(0,1fr)}}
+.takeaway{max-width:32ch}
+.since{font-size:14.5px;color:var(--soft);margin:10px 0 0}
+.gaps{margin:22px 0 0}
+.gaps h3{font:600 13.5px Inter,sans-serif;color:var(--soft);margin:0 0 4px}
+.gap{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;align-items:start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:14px 4px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.gap:hover{background:#fafbfc}
+.gap i{width:10px;height:10px;border-radius:50%;margin-top:8px}
+.gap b{font-weight:600}
+.gap em{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-top:3px}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);padding:24px;text-align:center}
 @media(max-width:700px){
   .wrap{padding:0 12px}
@@ -399,15 +408,14 @@ const GOOD=[
  {ok:p=>p.nat>=.7&&p.slp>=.7,c:['Daylight','Body clock','Better sleep'],t:'Daylight is helping set your body clock'}
 ];
 const DRAG=['alc','scr','late','junk','binge','shop','anx','tired','crave','past'];
-const chain=(l,col,bg)=>`<div class="chain" style="background:${bg};color:${col}">${l.c.map(x=>`<span class="c">${x}</span>`).join('<span class="ar">→</span>')}<span class="rt">↻ repeats</span></div>`;
-const brow=id=>{const [w,c]=lvl(id),v=P[id];return `<button class="brow" data-n="${id}"><b>${byId[id].label}</b><div class="track"><i style="width:${Math.max(4,pct(v))}%;background:${c}"></i></div><span style="color:${c}">${w.replace(' for you','').replace('A big part of your week','A lot')}</span></button>`};
 const listJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function summary(){
   const lift=av(...LONG.map(id=>P[id])),drag=av(...DRAG.map(id=>P[id]));
   const strong=[...LONG].sort((a,b)=>P[b]-P[a]).filter(id=>P[id]>=.7).slice(0,2).map(id=>byId[id].label);
   const top=[...DRAG].sort((a,b)=>P[b]-P[a])[0],topOn=P[top]>=.5;
   const words=x=>x>=.7?'Strong':x>=.45?'Middling':'Weak';
-  return {lift,drag,text:`${strong.length?`${listJoin(strong)} ${strong.length>1?'are':'is'} holding you up.`:'None of your lasting habits are strong yet.'} ${topOn?`${byId[top].label} is pulling hardest the other way.`:'Not much is pulling you down.'}`,
+  const g0=shortcomings()[0];
+  return {lift,drag,text:`${strong.length?`${listJoin(strong)} ${strong.length>1?'are':'is'} holding you up.`:'None of your lasting habits are strong yet.'} ${g0?`${byId[g0.id].label} is holding you back the most.`:'Nothing is dragging you down much.'}`,
     lw:words(lift),dw:drag>=.6?'Strong':drag>=.35?'Middling':'Light'};
 }
 const TIPS={slp:'Pick a fixed wake-up time for the next two weeks, weekends included. An earlier, easier bedtime tends to follow.',
@@ -420,11 +428,17 @@ const TIPS={slp:'Pick a fixed wake-up time for the next two weeks, weekends incl
  scr:'Set a daily limit on your top one or two apps, and keep your phone out of the bedroom.',
  late:'Set a “screens off” alarm 45 minutes before bed and charge your phone outside the bedroom.',
  junk:'Keep a quick, real snack to hand for the afternoon dip, like fruit, nuts or yoghurt.',
+ binge:'Turn off autoplay, and decide how many episodes you\u2019ll watch before you press play.',
+ shop:'Wait 48 hours before buying anything you didn\u2019t plan, and unsubscribe from sale emails.',
+ anx:'When worry builds, take a 10-minute walk outside or write down what\u2019s on your mind, then pick one small thing to act on.',
+ tired:'Protect your sleep for a week: the same wake-up time every day and no screens in the last half hour before bed.',
+ crave:'When the urge for a quick fix hits, wait ten minutes and do something small instead, like a short walk or a glass of water.',
  past:'When you catch yourself comparing now with “the good old days”, turn it into a plan: what from back then could you bring into the next month?'};
 function analyse(p){
   const out=id=>E.filter(e=>e.a===id&&e.k!=='spike').length;let best=null,bs=.25;
   LONG.forEach(id=>{const s=(1-p[id])*(1+out(id)*.25);if(s>bs){bs=s;best=id}});
   ['alc','scr','late','junk','past'].forEach(id=>{const s=p[id]*(1+out(id)*.25)*.9;if(s>bs){bs=s;best=id}});
+  const g0=P===p?shortcomings()[0]:null;if(g0&&TIPS[g0.id])best=g0.id;
   return {strong:LONG.filter(id=>p[id]>=.7),weak:LONG.filter(id=>p[id]<.4),loops:LOOPS.filter(l=>l.ok(p)),good:GOOD.filter(g=>g.ok(p)),lever:best,care:A.anx===2||p.alc>=.85};
 }
 const quiz=document.getElementById('quiz');
@@ -445,17 +459,26 @@ function prevCheck(){
   const h=ST.history.filter(e=>complete(e.a));if(h.length<2)return null;
   const e=h[h.length-2];return {p:score(e.a),t:e.t};
 }
-function changesHTML(){
+function sinceLine(){
   const pv=prevCheck();if(!pv)return '';
-  const items=[];
-  [...LONG,...DRAG].forEach(id=>{if(P[id]==null||pv.p[id]==null)return;const d=P[id]-pv.p[id];if(Math.abs(d)<.15)return;items.push({id,d,good:LONG.includes(id)?d>0:d<0})});
-  items.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
-  return `<div class="panel"><h3>Since your last check-in</h3><p class="sub">Compared with ${fmtDate(pv.t)}.</p>${items.length?`<div class="chips">${items.slice(0,8).map(x=>`<span class="pill2" style="background:${x.good?'#0fa5851a':'#e5484d1a'};color:${x.good?'#0b7a5f':'#b42d30'}">${x.d>0?'↑':'↓'} ${byId[x.id].label} · ${x.good?'better':'worse'}</span>`).join('')}</div>`:'<p style="margin:0">Much the same as last time. Steady is good.</p>'}</div>`;
+  const it=[];
+  [...LONG,...DRAG].forEach(id=>{if(P[id]==null||pv.p[id]==null)return;const d=P[id]-pv.p[id];if(Math.abs(d)>=.15)it.push({id,d,good:LONG.includes(id)?d>0:d<0})});
+  it.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  return `<p class="since">Since ${fmtDate(pv.t)}: ${it.length?it.slice(0,3).map(x=>`<span style="color:${x.good?'#0b7a5f':'#b42d30'}">${byId[x.id].label.toLowerCase()} ${x.good?'better':'worse'}</span>`).join(', '):'much the same as last time'}.</p>`;
 }
-function trendHTML(){
-  const pts=ST.history.filter(e=>complete(e.a)).slice(-8).map(e=>({t:e.t,v:score(e.a).wb}));
-  if(pts.length<2)return '';
-  return `<div class="panel"><h3>Your wellbeing baseline over time</h3><p class="sub">Each bar is one check-in. Taller is better.</p><div class="trend" role="img" aria-label="Wellbeing baseline over your last ${pts.length} check-ins">${pts.map(x=>`<div class="tcol"><div class="tbar"><i style="height:${Math.max(6,pct(x.v))}%"></i></div><span>${fmtDate(x.t)}</span></div>`).join('')}</div></div>`;
+const SHORT={rel:'Not much real time with people you’re close to.',exe:'Not moving enough to lift your mood.',slp:'Your sleep isn’t giving you a proper reset.',pur:'Days don’t often feel worthwhile.',nat:'Little daylight or time outside.',food:'Not many proper meals.',
+ alc:'Drinking is a regular part of your week.',scr:'A lot of your day goes to your phone.',late:'Screens keep pushing your bedtime back.',junk:'Quick sugar is filling the gaps.',binge:'Hours go to easy escape.',shop:'Buying things for a quick buzz.',
+ anx:'Anxiety is a regular companion.',tired:'You’re often running low on energy.',crave:'You reach for quick fixes when stressed.',past:'You get stuck on how things used to be.'};
+function shortcomings(){
+  if(!P)return [];
+  const weak=LONG.filter(id=>P[id]!=null&&P[id]<.4).map(id=>({id,s:1-P[id]})).sort((a,b)=>b.s-a.s);
+  const heavy=DRAG.filter(id=>P[id]!=null&&P[id]>=.6).map(id=>({id,s:P[id]})).sort((a,b)=>b.s-a.s);
+  const it=[];let i=0,j=0,first=(heavy[0]&&(!weak[0]||heavy[0].s>=weak[0].s))?1:0;
+  while(it.length<3&&(i<weak.length||j<heavy.length)){
+    const takeHeavy=j<heavy.length&&(i>=weak.length||(it.length+first)%2===1);
+    it.push(takeHeavy?heavy[j++]:weak[i++]);
+  }
+  return it.map(g=>({...g,hits:E.filter(e=>e.a===g.id&&e.b!=='wb'&&e.k!=='spike').slice(0,2).map(e=>byId[e.b].label.toLowerCase())}));
 }
 const SUPPORT=`<div class="support"><b>If anxiety or drinking feels hard to manage, you don’t have to sort it out alone.</b>Samaritans: <a href="tel:116123">116 123</a> (free, 24/7) · Text HELLO to <a href="sms:50808?body=HELLO">50808</a> (free, 24/7) · HSE Drugs and Alcohol Helpline: <a href="tel:1800459459">1800 459 459</a> (Mon–Fri, 9.30am–5.30pm) · or talk to your GP.</div>`;
 const complete=a=>a&&Q.filter(q=>!(q.skip&&q.skip(a))).every(q=>a[q.id]!=null);
@@ -490,26 +513,17 @@ function renderQuiz(){
     return;
   }
   if(R){
-    const S=summary();
-    const longSorted=[...LONG].sort((a,b)=>P[b]-P[a]),dragSorted=[...DRAG].sort((a,b)=>P[b]-P[a]);
-    quiz.innerHTML=`<div class="sum-top">
-      <div><span class="tag" style="background:#7c5cff1f;color:#7c5cff">Your snapshot</span><p class="takeaway">${S.text}</p></div>
-      <div class="balance">
-        <div class="bal"><div class="bal-h">What lifts you <em>${S.lw}</em></div><div class="track"><i style="width:${Math.max(4,pct(S.lift))}%;background:var(--teal)"></i></div></div>
-        <div class="bal"><div class="bal-h">What drags you down <em>${S.dw}</em></div><div class="track"><i style="width:${Math.max(4,pct(S.drag))}%;background:var(--red)"></i></div></div>
-      </div>
+    const S=summary(),gaps=shortcomings();
+    quiz.innerHTML=`<span class="tag" style="background:#7c5cff1f;color:#7c5cff">Your snapshot</span>
+    <p class="takeaway">${S.text}</p>${sinceLine()}
+    <div class="gaps">
+      <h3>${gaps.length?'What’s holding you back':'Nothing is holding you back much'}</h3>
+      ${gaps.length?gaps.map(g=>`<button class="gap" data-n="${g.id}"><i style="background:${byId[g.id].g==='long'?'#e5484d':CSS[byId[g.id].g]}"></i><span><b>${byId[g.id].label}.</b> ${SHORT[g.id]}${g.hits.length?`<em>Also affects ${listJoin(g.hits)}.</em>`:''}</span></button>`).join(''):'<p class="note" style="margin:0">Your lasting habits are in decent shape and quick fixes aren’t taking over. Keep protecting what’s working.</p>'}
     </div>
-    ${(()=>{const c=changesHTML()+trendHTML();return c?`<div class="checkin">${c}</div>`:''})()}
-    <div class="sum-grid">
-      <div class="panel"><h3>Your lasting habits</h3><p class="sub">Longer bar = stronger for you. Tap one to see it on the model.</p>${longSorted.map(brow).join('')}</div>
-      <div class="panel"><h3>Your quick fixes and costs</h3><p class="sub">Longer bar = a bigger part of your week.</p>${dragSorted.map(brow).join('')}</div>
-    </div>
-    ${R.loops.length||R.good.length?`<p class="sec-h">Loops running in your life</p><div class="loops">${R.loops.map(l=>chain(l,'#b42d30','#fdeeee')).join('')}${R.good.map(l=>chain(l,'#0b7a5f','#e6f6f1')).join('')}</div>
-    <p class="note">Red loops pull you down a little more each time round. Green loops lift you up a little more each time.</p>`:''}
-    <div class="lever"><div class="num">1</div><div>${R.lever?`<h3>Your biggest lever: ${byId[R.lever].label}</h3><p>${TIPS[R.lever]}</p>`:'<h3>Keep doing what works</h3><p>Your network looks balanced. Protect your sleep, people and movement, because they hold everything else up.</p>'}</div></div>
+    <div class="lever"><div class="num">1</div><div><h3>Your one next step</h3><p>${R.lever?TIPS[R.lever]:'Keep protecting your sleep, your people and your movement. They hold everything else up.'}</p></div></div>
     ${R.care?SUPPORT:''}
-    <div class="row" style="justify-content:flex-start;margin-top:16px"><button class="btn" data-q="show">See it on the model</button><button class="btn" data-q="share" style="background:var(--violet)">Share my snapshot</button><button class="btn ghost" data-q="start">Check in again</button><button class="btn ghost" data-q="acct">${ST.code?'Account':'Save to other devices'}</button></div>
-    <p class="note" id="saveNote">${ST.code?`Saved to your account (${ST.code}). Last check-in ${daysAgo(ST.history[ST.history.length-1].t)}.`:'Saved on this device only. Open Account to get an access code and use it on your other devices.'} <button class="link-btn" data-q="clear">Clear from this device</button></p>`;
+    <div class="row" style="justify-content:flex-start;margin-top:16px"><button class="btn" data-q="show">See it on the model</button><button class="btn" data-q="share" style="background:var(--violet)">Share</button><button class="btn ghost" data-q="start">Check in again</button></div>
+    <p class="note">${ST.code?'Saved to your account.':'Saved on this device.'} <button class="link-btn" data-q="acct">${ST.code?'Account':'Use on other devices'}</button> · <button class="link-btn" data-q="clear">Clear from this device</button></p>`;
     return;
   }
   quiz.innerHTML=`<div class="row"><div><h2>Map your own network</h2><p class="lede">${Q.length} quick questions on sleep, drink, movement and meaning, about two minutes. The model lights up live as you answer. Your answers stay on this device.</p></div><div class="row"><button class="btn" data-q="start">Start</button><button class="btn ghost" data-q="acct">I have an access code</button></div></div>`;
@@ -674,40 +688,31 @@ function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
 function lines(g,text,maxW){const out=[];let cur='';text.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(g.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur);return out}
 function drawCard(){
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
-  const g=c.getContext('2d'),S=summary(),x=104,iw=W-2*x;
+  const g=c.getContext('2d'),S=summary(),gaps=shortcomings(),x=104,iw=W-2*x;
   const T='"Inter Tight", Inter, system-ui, sans-serif',B='Inter, system-ui, sans-serif';
   g.fillStyle='#f5f6f8';g.fillRect(0,0,W,H);
   rr(g,44,44,W-88,H-88,40);g.fillStyle='#fff';g.fill();
   let y=150;
   [['#0fa585',-16,-8,8],['#0fa585',16,-8,8],['#f5a524',0,4,12]].forEach(([col,dx,dy,r])=>{g.beginPath();g.arc(x+18+dx,y-12+dy,r,0,7);g.fillStyle=col;g.fill()});
   g.fillStyle='#10151a';g.font=`700 30px ${T}`;g.fillText('The Wellbeing Network',x+52,y);
-  y+=62;g.fillStyle='#7c5cff';g.font=`600 26px ${B}`;
   const last=ST.history.length?ST.history[ST.history.length-1].t:new Date().toISOString();
-  g.fillText(`My snapshot · ${fmtDate(last)}`,x,y);
-  y+=78;g.fillStyle='#10151a';g.font=`700 54px ${T}`;
-  lines(g,S.text,iw).slice(0,4).forEach(l=>{g.fillText(l,x,y);y+=64});
-  y+=22;
-  [['What lifts you',S.lw,S.lift,'#0fa585'],['What drags you down',S.dw,S.drag,'#e5484d']].forEach(([lab,word,v,col])=>{
-    g.font=`600 28px ${B}`;g.fillStyle='#10151a';g.textAlign='left';g.fillText(lab,x,y);
-    g.fillStyle='#5d6670';g.font=`500 26px ${B}`;g.textAlign='right';g.fillText(word,x+iw,y);g.textAlign='left';
-    rr(g,x,y+18,iw,20,10);g.fillStyle='#eceef2';g.fill();
-    rr(g,x,y+18,Math.max(24,iw*(v||0)),20,10);g.fillStyle=col;g.fill();
-    y+=86;
+  y+=62;g.fillStyle='#7c5cff';g.font=`600 26px ${B}`;g.fillText(`My snapshot · ${fmtDate(last)}`,x,y);
+  y+=78;g.fillStyle='#10151a';g.font=`700 52px ${T}`;
+  lines(g,S.text,iw).slice(0,4).forEach(l=>{g.fillText(l,x,y);y+=62});
+  y+=34;g.fillStyle='#5d6670';g.font=`600 26px ${B}`;g.fillText(gaps.length?'What’s holding me back':'Nothing much is holding me back',x,y);y+=24;
+  gaps.forEach(gp=>{
+    y+=20;g.strokeStyle='#e6e8ec';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+iw,y);g.stroke();y+=48;
+    g.beginPath();g.arc(x+9,y-10,9,0,7);g.fillStyle=byId[gp.id].g==='long'?'#e5484d':CSS[byId[gp.id].g];g.fill();
+    g.fillStyle='#10151a';g.font=`700 32px ${B}`;g.fillText(byId[gp.id].label,x+32,y);y+=42;
+    g.fillStyle='#5d6670';g.font=`500 27px ${B}`;lines(g,SHORT[gp.id],iw-32).slice(0,2).forEach(l=>{g.fillText(l,x+32,y);y+=36});y-=10;
   });
-  y+=10;
-  const colW=(iw-40)/2,good=[...LONG].sort((a,b)=>P[b]-P[a]).filter(id=>P[id]>=.4).slice(0,3),bad=[...DRAG].sort((a,b)=>P[b]-P[a]).filter(id=>P[id]>=.3).slice(0,3);
-  [[x,'Going well',good,'#0fa585','Nothing strong yet'],[x+colW+40,'Pulling me down',bad,'#e5484d','Not much at all']].forEach(([cx,h,ids,col,empty])=>{
-    let yy=y;g.fillStyle='#5d6670';g.font=`600 24px ${B}`;g.fillText(h,cx,yy);yy+=46;
-    g.font=`600 30px ${B}`;
-    (ids.length?ids.map(id=>byId[id].label):[empty]).forEach(t=>{g.beginPath();g.arc(cx+8,yy-10,8,0,7);g.fillStyle=ids.length?col:'#c4c9cf';g.fill();g.fillStyle='#10151a';g.fillText(t,cx+28,yy);yy+=48});
-  });
-  y+=46+48*3+20;
+  y+=50;
   g.font=`500 28px ${B}`;
-  const tip=R.lever?TIPS[R.lever]:'Protect your sleep, people and movement, because they hold everything else up.';
-  const tl=lines(g,tip,iw-64).slice(0,4),bh=40+40+tl.length*40+28;
+  const tip=R.lever?TIPS[R.lever]:'Keep protecting your sleep, your people and your movement. They hold everything else up.';
+  const tl=lines(g,tip,iw-64).slice(0,4),bh=104+tl.length*40;
   rr(g,x,y,iw,bh,28);g.fillStyle='#f4f1ff';g.fill();
-  g.fillStyle='#3c2a9e';g.font=`700 32px ${T}`;g.fillText(R.lever?`My biggest lever: ${byId[R.lever].label}`:'Keep doing what works',x+32,y+58);
-  g.fillStyle='#3d3566';g.font=`500 28px ${B}`;tl.forEach((l,i)=>g.fillText(l,x+32,y+106+i*40));
+  g.fillStyle='#3c2a9e';g.font=`700 32px ${T}`;g.fillText('My one next step',x+32,y+58);
+  g.fillStyle='#3d3566';g.font=`500 28px ${B}`;tl.forEach((l,i)=>g.fillText(l,x+32,y+104+i*40));
   g.fillStyle='#5d6670';g.font=`500 26px ${B}`;g.fillText('Map your own network at wellbeing.gavinmorris.ie',x,H-100);
   return c;
 }
