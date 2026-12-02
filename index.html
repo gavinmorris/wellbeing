@@ -185,6 +185,26 @@ dialog.acct::backdrop{background:rgba(16,21,26,.45)}
 .gap i{width:10px;height:10px;border-radius:50%;margin-top:8px}
 .gap b{font-weight:600}
 .gap em{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-top:3px}
+.sw.dots{background:none;height:0;border-top:5px dotted currentColor}
+.reset{position:absolute;left:14px;bottom:14px;z-index:240;font:500 13px Inter,sans-serif;color:var(--soft);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:36px;cursor:pointer}
+.reset:hover{color:var(--ink)}
+.hint{left:130px}
+body.quizzing .reset{display:none}
+.tier{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;font:600 12px Inter,sans-serif;color:var(--soft);background:rgba(255,255,255,.88);padding:3px 9px 3px 7px;border-radius:8px;pointer-events:none;white-space:nowrap;transition:opacity .3s;z-index:150}
+.tier i{width:8px;height:8px;border-radius:50%}
+.lbl.hid,.chip.hid{opacity:0!important;pointer-events:none!important}
+.tour-steps{display:flex;gap:6px;margin:4px 0 12px}
+.tour-steps i{flex:1;height:5px;border-radius:3px;background:#e6e8ec}
+.tour-steps i.on{background:var(--violet)}
+.tour-step{font:600 17px/1.35 Inter,sans-serif;color:var(--ink);margin:0 0 6px}
+.tour-path{font-size:13.5px;color:var(--soft);margin:0 0 14px}
+.tour-path b{color:var(--ink);font-weight:600}
+.tour-nav{display:flex;gap:8px;margin-bottom:6px}.tour-nav .btn{flex:1;min-height:42px;font-size:14px}
+.loopchips{display:flex;flex-wrap:wrap;gap:6px}
+.loopchip{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:#fff;border-radius:99px;padding:0 12px;min-height:34px;cursor:pointer;color:var(--ink)}
+.loopchip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.loopchip.good{border-color:#0fa58566}
+@media(max-width:700px){.reset{left:10px;bottom:10px}.tier{font-size:11px}}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);padding:24px;text-align:center}
 @media(max-width:700px){
   .wrap{padding:0 12px}
@@ -236,19 +256,21 @@ dialog.acct::backdrop{background:rgba(16,21,26,.45)}
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="build" aria-pressed="false">Lasting</button>
       <button data-f="spike" aria-pressed="false">Quick fixes</button>
-      <button data-f="loop" aria-pressed="false">Loops</button>
+      <button data-f="loop" aria-pressed="false">Loops ▶</button>
     </div>
   </div>
   <div class="card" id="card" aria-live="polite"></div>
+  <button class="reset" id="resetView" aria-label="Reset view">↺ Reset view</button>
   <div class="hint" id="hint">Drag to rotate · tap a node</div>
   <div class="toast" id="toast" role="status"></div>
 </div>
 
 <div class="legend">
   <span><i class="sw" style="background:var(--teal)"></i><b>Lasting</b> builds slowly</span>
-  <span><i class="sw" style="background:var(--coral)"></i><b>Quick fix</b> spikes then fades</span>
+  <span><i class="sw dots" style="color:var(--coral)"></i><b>Quick fix</b> spikes then fades</span>
   <span><i class="sw" style="background:var(--red)"></i><b>Harm</b> the delayed cost</span>
   <span><i class="sw" style="background:var(--violet)"></i><b>Loop</b> pulls you to the next thing</span>
+  <span><b>→</b> arrows show which way each link works</span>
 </div>
 
 <section class="notes">
@@ -356,7 +378,7 @@ const mqNarrow=matchMedia('(max-width:700px)');
 let horizon=0,filter='all',sel=null,selE=null;
 
 let you=false,P=null,R=null,A={},qi=-1,quizzing=false,backup=null;
-const hooks={apply(){renderCard()},pick(){},focus(){},flash(){}};
+const hooks={apply(){renderCard()},pick(){},focus(){},flash(){},tour(){}};
 const KEY='wbnet-answers';
 const Q=[
  {id:'sleepH',n:'slp',cat:'Sleep',q:'On a typical night, how many hours do you sleep?',o:[['Under 6',0],['6–7',.4],['7–9',1],['9+',.7]]},
@@ -734,12 +756,42 @@ async function shareCard(btn){
 function visible(e){
   if(filter==='build')return e.k==='build';
   if(filter==='spike')return e.k==='spike';
-  if(filter==='loop')return e.k==='harm'||e.k==='fuel';
   return true;
 }
+const TOURS=[
+ {t:'The late-night anxiety loop',k:'bad',s:[['anx','scr','Worry makes you reach for your phone to switch off.'],['scr','late','“One more video” pushes bedtime back.'],['late','slp','You get less sleep, and worse sleep.'],['slp','anx','Without proper rest, tomorrow’s worries hit harder. And round it goes.']]},
+ {t:'The hangxiety loop',k:'bad',s:[['anx','alc','A drink to take the edge off.'],['alc','slp','Sleep breaks up in the second half of the night.'],['alc','anx','Next day the rebound leaves you more on edge than before, so the drink looks tempting again.']]},
+ {t:'The energy crash',k:'bad',s:[['tired','junk','Low energy makes you crave quick sugar.'],['junk','tired','The crash leaves you even more drained. And round it goes.']]},
+ {t:'Chasing the buzz',k:'bad',s:[['scr','crave','Constant novelty raises the bar for what feels good.'],['crave','shop','So you chase a bigger hit.'],['shop','anx','Regret and money worry follow.'],['anx','scr','And worry sends you back to the feed.']]},
+ {t:'Too tired to move',k:'bad',s:[['late','tired','Late nights drain your energy.'],['tired','exe','Exercise starts to feel impossible.'],['exe','slp','Without movement, sleep gets lighter, and the tiredness sticks around.']]},
+ {t:'Stuck in the past',k:'bad',s:[['anx','past','A low, anxious mood pulls your mind back to better times.'],['past','rel','You start to pull away from people.'],['past','anx','And going over it all feeds the worry. And round it goes.']]},
+ {t:'Move, sleep, repeat',k:'good',s:[['exe','slp','Exercise deepens your sleep.'],['slp','exe','Better sleep gives you the energy to move.'],['exe','anx','And movement burns off stress along the way.']]},
+ {t:'People and purpose',k:'good',s:[['exe','rel','Clubs, classes and walks bring people together.'],['rel','pur','People give your goals meaning.'],['pur','wb','And meaning lifts how ordinary days feel.']]}
+];
+let tourI=0,stepI=0;
+function setFilter(f){
+  filter=f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));
+  if(f==='loop'){stepI=0;sel=null;selE=null;hooks.tour()}
+  update();
+}
+const edgeOf=(a,b)=>E.find(e=>e.a===a&&e.b===b);
+const touring=()=>filter==='loop'&&!sel&&!selE&&!quizzing;
+const tourMine=tr=>you&&P&&tr.k==='bad'&&[...new Set(tr.s.flatMap(x=>[x[0],x[1]]))].filter(id=>byId[id].g!=='long'&&id!=='wb').every(id=>P[id]!=null&&P[id]>=.5);
 const pct=x=>Math.round(x*100);
 function renderCard(){
   if(quizzing){card.classList.add('hide');return}
+  if(touring()){
+    const tr=TOURS[tourI],st=tr.s[stepI],good=tr.k==='good';
+    card.innerHTML=`<button class="x" data-close aria-label="Close">×</button>
+    <span class="tag" style="background:${good?'#0fa5851f':'#e5484d1f'};color:${good?'#0b7a5f':'#b42d30'}">${good?'Upward spiral':'Vicious loop'}${tourMine(tr)?' · shows up in your answers':''}</span>
+    <h2>${tr.t}</h2>
+    <div class="tour-steps">${tr.s.map((x,i)=>`<i class="${i<=stepI?'on':''}"></i>`).join('')}</div>
+    <p class="tour-path"><b>${byId[st[0]].label}</b> → <b>${byId[st[1]].label}</b></p>
+    <p class="tour-step">${st[2]}</p>
+    <div class="tour-nav"><button class="btn ghost" data-tour="prev" ${stepI===0?'disabled':''}>← Back</button><button class="btn" data-tour="next">${stepI<tr.s.length-1?'Next →':'Next loop →'}</button></div>
+    <h3>All loops</h3><div class="loopchips">${TOURS.map((x,i)=>`<button class="loopchip ${x.k==='good'?'good':''}" data-tourpick="${i}" aria-pressed="${i===tourI}">${x.t}${tourMine(x)?' •':''}</button>`).join('')}</div>`;
+    card.classList.remove('hide');return;
+  }
   if(selE){
     const e=selE,[kn,kd]=KIND[e.k];
     card.innerHTML=`<button class="x" data-close aria-label="Close">×</button>
@@ -767,21 +819,34 @@ function renderCard(){
     card.innerHTML=`<button class="x" data-close aria-label="Close">×</button>
     <span class="tag" style="background:#f5a5241f;color:#b87400">How to read it</span>
     <h2>Your wellbeing, wired up</h2>
-    <p>The core is your baseline mood. Lasting habits orbit above it and quick fixes below. Underneath are the costs that build up over time.</p>
-    <p>Tap a node to see its relationships, then switch to <b>A year on</b> and watch the quick-fix links fade while the costs grow.</p>
+    <p>The core is your baseline mood. Lasting habits sit above it, quick fixes below, and the hidden costs at the bottom. At first you only see how each one feeds your wellbeing.</p>
+    <p>Tap any node to see how it connects to the others, or press <b>Loops ▶</b> to watch the vicious circles play out step by step.</p>
     <h3>Start with</h3>${['alc','scr','slp','exe'].map(id=>`<button class="rel" data-go="${id}"><span class="pill" style="background:${CSS[byId[id].g]}">${GROUP[byId[id].g]}</span><b>${byId[id].label}</b></button>`).join('')}`;
   }
   card.classList.remove('hide');card.scrollTop=0;
 }
 card.addEventListener('click',ev=>{
+  const tb=ev.target.closest('[data-tour],[data-tourpick]');
+  if(tb){
+    if(tb.dataset.tourpick!==undefined){tourI=+tb.dataset.tourpick;stepI=0}
+    else if(tb.dataset.tour==='prev')stepI=Math.max(0,stepI-1);
+    else if(stepI<TOURS[tourI].s.length-1)stepI++;
+    else{tourI=(tourI+1)%TOURS.length;stepI=0}
+    hooks.tour();update();return;
+  }
   const t=ev.target.closest('[data-go],[data-e],[data-close]');if(!t)return;
-  if(t.dataset.close!==undefined){if(selE||sel){sel=null;selE=null;update()}else card.classList.add('hide');return}
+  if(t.dataset.close!==undefined){
+    if(selE||sel){sel=null;selE=null;update()}
+    else if(filter==='loop'){setFilter('all')}
+    else card.classList.add('hide');
+    return;
+  }
   if(t.dataset.e!==undefined){selE=E[+t.dataset.e];update();return}
   selE=null;sel=t.dataset.go;update();
 });
 let update=()=>renderCard();
 
-if(!window.THREE){stage.insertAdjacentHTML('beforeend','<div class="fallback">The 3D view could not load. Use the card to explore the links.</div>');renderCard();}
+if(!window.THREE){stage.insertAdjacentHTML('beforeend','<div class="fallback">The 3D view could not load. Use the card to explore the links.</div>');document.getElementById('resetView').hidden=true;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setFilter(b.dataset.f));renderCard();}
 else{
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -810,45 +875,86 @@ N.forEach(n=>{
   el.addEventListener('click',ev=>{ev.stopPropagation();pick(n.id)});labelsEl.appendChild(el);labels[n.id]=el;
 });
 
-const up=new THREE.Vector3(0,1,0);
+const RAD={core:.9,long:.48,short:.42,cost:.4};
+const hr=v=>Math.hypot(v.x,v.z);
+const UPV=new THREE.Vector3(0,1,0);
+const coneGeo=new THREE.ConeGeometry(.12,.32,14),dotGeo=new THREE.SphereGeometry(.07,10,8);
 E.forEach(e=>{
   const A=new THREE.Vector3(...byId[e.a].p),B=new THREE.Vector3(...byId[e.b].p);
-  const mid=A.clone().add(B).multiplyScalar(.5),dir=B.clone().sub(A);
-  const side=new THREE.Vector3().crossVectors(dir,up);if(side.lengthSq()<1e-4)side.set(1,0,0);
-  const ctrl=mid.clone().multiplyScalar(mid.length()<1.5?1:1.18).add(side.normalize().multiplyScalar(.7));
+  const m=A.clone().add(B).multiplyScalar(.5);
+  let ctrl;
+  if(e.a==='wb'||e.b==='wb')ctrl=m.clone();
+  else{
+    let h=new THREE.Vector3(m.x,0,m.z);
+    if(h.lengthSq()<.25)h=new THREE.Vector3(-(B.z-A.z),0,B.x-A.x);
+    h.normalize();
+    const sign=e.a<e.b?1:-1;
+    ctrl=h.multiplyScalar(Math.max(hr(A),hr(B))*1.22+.9);ctrl.y=m.y+sign*.45;
+  }
   e.curve=new THREE.QuadraticBezierCurve3(A,ctrl,B);
-  e.mat=new THREE.MeshBasicMaterial({color:HEX[e.k],transparent:true,opacity:.6});
-  e.mesh=new THREE.Mesh(new THREE.BufferGeometry(),e.mat);world.add(e.mesh);
+  e.mat=new THREE.MeshBasicMaterial({color:HEX[e.k],transparent:true,opacity:.6,depthWrite:false});
+  if(e.k==='spike'){
+    e.mesh=new THREE.Group();
+    for(let k=1;k<15;k++){const d=new THREE.Mesh(dotGeo,e.mat);d.position.copy(e.curve.getPoint(k/15*.9));e.mesh.add(d)}
+  } else e.mesh=new THREE.Mesh(new THREE.BufferGeometry(),e.mat);
+  world.add(e.mesh);
+  const rB=RAD[byId[e.b].g]*1.15+.18;let at=1;
+  while(at>.5&&e.curve.getPoint(at).distanceTo(B)<rB)at-=.01;
+  e.end=at;
+  e.arrow=new THREE.Mesh(coneGeo,e.mat);
+  e.arrow.position.copy(e.curve.getPoint(at));
+  e.arrow.quaternion.setFromUnitVectors(UPV,e.curve.getTangent(at).normalize());
+  world.add(e.arrow);
   e.pulses=[0,.5].map(o=>{const p=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),new THREE.MeshBasicMaterial({color:HEX[e.k],transparent:true}));p.userData.t=o+Math.random()*.2;world.add(p);return p});
   e.w=W[e.k][0];
   const c=document.createElement('button');c.className='chip';c.textContent=e.v;c.style.color=CSS[e.k];c.style.opacity=0;c.style.pointerEvents='none';
   c.addEventListener('click',ev=>{ev.stopPropagation();selE=selE===e?null:e;update()});labelsEl.appendChild(c);chips[e.i]=c;
 });
-function buildTubes(){E.forEach(e=>{e.mesh.geometry.dispose();e.mesh.geometry=new THREE.TubeGeometry(e.curve,32,.014+.05*e.w,8,false)})}
+function buildTubes(){E.forEach(e=>{
+  const s=.7+.6*e.w;e.arrow.scale.setScalar(s);
+  if(e.k==='spike'){e.mesh.children.forEach(d=>d.scale.setScalar(.6+e.w*.9));return}
+  e.mesh.geometry.dispose();
+  if(!e.sub)e.sub=new THREE.QuadraticBezierCurve3(e.curve.v0.clone(),e.curve.v0.clone().lerp(e.curve.v1,e.end),e.curve.getPoint(e.end));
+  e.mesh.geometry=new THREE.TubeGeometry(e.sub,32,.016+.05*e.w,8,false);
+})}
 buildTubes();
+
+const TIERS=[['Lasting habits',2.8,'#0fa585'],['Quick fixes',-2.4,'#ff6b3d'],['Hidden costs',-6.2,'#e5484d']].map(([t,y,c])=>{const el=document.createElement('div');el.className='tier';el.innerHTML=`<i style="background:${c}"></i>${t}`;labelsEl.appendChild(el);return {el,y}});
 
 let askId=null;
 function applyStyle(){
-  const lit=new Set();
+  const lit=new Set(),tour=touring()?TOURS[tourI]:null;
+  let tEdges=[];
+  if(tour){tEdges=tour.s.map(x=>edgeOf(x[0],x[1]));tour.s.forEach((x,k)=>{if(k<=stepI){lit.add(x[0]);lit.add(x[1])}})}
+  const focus=sel||selE;
   E.forEach(e=>{
-    const on=visible(e),hot=selE?e===selE:(!sel||e.a===sel||e.b===sel);
-    if((sel||selE)&&hot&&on){lit.add(e.a);lit.add(e.b)}
-    let op=!on?0:hot?(sel||selE?.92:.28+.5*e.w):.06;
-    if(quizzing&&on&&!known(e.a))op=Math.min(op,.12);
-    e.mat.opacity=op;e.mesh.visible=op>0;
-    e.pulses.forEach(p=>{p.visible=!reduce&&on&&hot&&op>.2});
-    const showChip=on&&sel&&(e.a===sel||e.b===sel)&&(!selE||selE===e);
-    const c=chips[e.i];c.style.opacity=showChip?1:0;c.style.pointerEvents=showChip?'auto':'none';
-    c.classList.toggle('on',selE===e);c.style.background=selE===e?CSS[e.k]:'#fff';
+    let op,hot,chip=false;
+    if(tour){
+      const k=tEdges.indexOf(e);
+      op=k<0?0:k<stepI?.42:k===stepI?.95:.1;hot=k===stepI;chip=k===stepI;
+    } else {
+      const on=visible(e)&&(focus||filter!=='all'||e.a==='wb'||e.b==='wb');
+      hot=selE?e===selE:(!sel||e.a===sel||e.b===sel);
+      if(focus&&hot&&on){lit.add(e.a);lit.add(e.b)}
+      op=!on?0:hot?(focus?.92:.3+.45*e.w):(focus?0:.06);
+      if(quizzing&&on&&!known(e.a))op=Math.min(op,.12);
+      chip=on&&sel&&(e.a===sel||e.b===sel)&&(!selE||selE===e);
+      hot=hot&&on;
+    }
+    e.mat.opacity=op;e.mesh.visible=e.arrow.visible=op>0;
+    e.pulses.forEach(p=>{p.visible=!reduce&&hot&&op>.2});
+    const c=chips[e.i];c.style.opacity=chip?1:0;c.style.pointerEvents=chip?'auto':'none';
+    c.classList.toggle('on',selE===e||(tour&&chip));c.style.background=selE===e||(tour&&chip)?CSS[e.k]:'#fff';
   });
   N.forEach(n=>{
-    const m=meshes[n.id],dim=(sel||selE)&&!lit.has(n.id)&&n.id!==sel,k=known(n.id),pending=quizzing&&!k;
+    const m=meshes[n.id],dim=(focus||tour)&&!lit.has(n.id)&&n.id!==sel,k=known(n.id),pending=quizzing&&!k;
     m.userData.base=k?(n.g==='core'?.75+.5*P.wb:.6+.75*P[n.id]):pending?.85:1;
-    m.material.opacity=dim?.18:pending?.3:(k&&n.g!=='core'&&P[n.id]<.25?.4:1);
+    m.material.opacity=dim?.15:pending?.3:(k&&n.g!=='core'&&P[n.id]<.25?.4:1);
     labels[n.id].dataset.dim=dim||(pending&&n.id!==askId)?1:'';
-    labels[n.id].classList.toggle('sel',n.id===sel);labels[n.id].classList.toggle('ask',n.id===askId);
+    labels[n.id].dataset.lit=(focus||tour)&&lit.has(n.id)?1:'';
+    labels[n.id].classList.toggle('sel',n.id===sel||(tour&&n.id===tour.s[stepI][0]));labels[n.id].classList.toggle('ask',n.id===askId);
   });
-  hint.textContent=sel?'Tap a link label to see the relationship':'Drag to rotate · tap a node';
+  hint.textContent=tour?'Use Next to step through the loop':sel?'Tap a link label to see the relationship':'Tap a node to see its links';
 }
 let target=null;
 function focusOn(id){
@@ -856,7 +962,7 @@ function focusOn(id){
   const [x,,z]=n.p;let t=Math.atan2(-x,z);
   while(t-rotY>Math.PI)t-=2*Math.PI;while(t-rotY<-Math.PI)t+=2*Math.PI;target=t;
 }
-function pick(id){if(quizzing)return;selE=null;sel=(id&&id!==sel)?id:null;if(sel)focusOn(sel);update()}
+function pick(id){if(quizzing)return;selE=null;sel=(id&&id!==sel)?id:null;if(sel)focusOn(sel);else if(touring())hooks.tour();update()}
 update=()=>{renderCard();applyStyle()};
 
 function tw(e){const b=W[e.k][horizon];return known(e.a)?Math.max(.04,P[e.a]*(.35+.65*b)):b}
@@ -877,16 +983,20 @@ hooks.focus=id=>{askId=id;if(id)focusOn(id);applyStyle()};
 hooks.flash=ids=>ids.forEach(id=>{meshes[id].userData.flash=1});
 document.getElementById('h-now').onclick=()=>setH(0);
 document.getElementById('h-later').onclick=()=>setH(1);
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setFilter(b.dataset.f));
+hooks.tour=()=>{const tr=TOURS[tourI];if(tr)focusOn(tr.s[stepI][0]==='wb'?tr.s[stepI][1]:tr.s[stepI][0])};
 
-let rotY=.4,rotX=.16,drag=null,idle=0;const pts=new Map();let pinch0=0;
-const ignore=ev=>ev.target.closest('.seg,.lbl,.chip,.card,.quiz');
+const HOME={y:.4,x:.2};
+let rotY=HOME.y,rotX=HOME.x,drag=null,idle=0,touched=false,targetX=null,distHome=18;const pts=new Map();let pinch0=0;
+const TILT=[-.12,.6];
+document.getElementById('resetView').addEventListener('click',()=>{target=HOME.y+Math.round((rotY-HOME.y)/(2*Math.PI))*2*Math.PI;targetX=HOME.x;dist=distHome;touched=false;idle=0});
+const ignore=ev=>ev.target.closest('.seg,.lbl,.chip,.card,.quiz,.reset');
 stage.addEventListener('pointerdown',ev=>{if(ignore(ev))return;stage.setPointerCapture(ev.pointerId);pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
   if(pts.size===1)drag={x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY};
   if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
 stage.addEventListener('pointermove',ev=>{if(!pts.has(ev.pointerId))return;pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
   if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0&&d){dist=Math.min(30,Math.max(9,dist*pinch0/d));pinch0=d}drag=null;return}
-  if(drag){rotY+=(ev.clientX-drag.x)*.008;rotX=Math.max(-1.1,Math.min(1.1,rotX+(ev.clientY-drag.y)*.006));drag.x=ev.clientX;drag.y=ev.clientY;idle=0;target=null}});
+  if(drag){rotY+=(ev.clientX-drag.x)*.008;rotX=Math.max(TILT[0],Math.min(TILT[1],rotX+(ev.clientY-drag.y)*.005));drag.x=ev.clientX;drag.y=ev.clientY;idle=0;target=null;targetX=null;if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>6)touched=true}});
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
 stage.addEventListener('pointerup',ev=>{
   if(drag&&pts.size===1&&Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<6){
@@ -896,11 +1006,11 @@ stage.addEventListener('pointerup',ev=>{
   }
   pts.delete(ev.pointerId);if(pts.size<2)pinch0=0;if(!pts.size)drag=null});
 stage.addEventListener('pointercancel',ev=>{pts.delete(ev.pointerId);drag=null});
-stage.addEventListener('wheel',ev=>{ev.preventDefault();dist=Math.min(30,Math.max(9,dist*(1+ev.deltaY*.001)))},{passive:false});
+stage.addEventListener('wheel',ev=>{ev.preventDefault();touched=true;dist=Math.min(30,Math.max(9,dist*(1+ev.deltaY*.001)))},{passive:false});
 
 let narrow=null;
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-  const nw=mqNarrow.matches;if(nw!==narrow){narrow=nw;dist=nw?23:18;
+  N.forEach(n=>{labels[n.id]._w=0});const nw=mqNarrow.matches;if(nw!==narrow){narrow=nw;dist=distHome=nw?23:18;
     if(nw){stage.after(controls);controls.classList.add('below');controls.after(card);card.classList.add('below')}
     else{stage.appendChild(controls);controls.classList.remove('below');stage.appendChild(card);card.classList.remove('below')}
     placeQuiz()}}
@@ -908,15 +1018,17 @@ const ro=new ResizeObserver(size);ro.observe(stage);size();
 
 const tmp=new THREE.Vector3();let last=performance.now();
 function place(el,v,w,h,dy){const d=v.clone().applyMatrix4(camera.matrixWorldInverse).z;v.project(camera);
-  el.style.transform=`translate(-50%,-50%) translate(${((v.x*.5+.5)*w).toFixed(1)}px,${((-v.y*.5+.5)*h+dy).toFixed(1)}px)`;el.style.zIndex=Math.round(200+d*5);return d}
+  const x=(v.x*.5+.5)*w,y=(-v.y*.5+.5)*h+dy;
+  el.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.zIndex=Math.round(200+d*5);return {d,x,y}}
 function frame(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;idle+=dt;
   if(target!==null){rotY+=(target-rotY)*Math.min(1,dt*(reduce?60:4));if(Math.abs(target-rotY)<.002)target=null}
-  else if(!reduce&&!drag&&!sel&&!quizzing&&idle>1.5)rotY+=dt*.1;
+  else if(!reduce&&!touched&&!drag&&!sel&&!quizzing&&!touring()&&idle>2)rotY+=dt*.05;
+  if(targetX!==null){rotX+=(targetX-rotX)*Math.min(1,dt*(reduce?60:4));if(Math.abs(targetX-rotX)<.002)targetX=null}
   world.rotation.set(rotX,rotY,0);
   camX+=((quizzing&&!narrow?3:0)-camX)*Math.min(1,dt*4);
   camera.position.set(camX,0,dist);camera.lookAt(camX,-.8,0);
-  if(!reduce)E.forEach(e=>{const sp=e.k==='spike'?.9:e.k==='build'?.25:.45;e.pulses.forEach(p=>{p.userData.t=(p.userData.t+dt*sp)%1;p.position.copy(e.curve.getPoint(p.userData.t));p.scale.setScalar(.6+e.w*.8)})});
+  if(!reduce)E.forEach(e=>{if(!e.pulses[0].visible)return;const sp=e.k==='spike'?.9:e.k==='build'?.25:.45;e.pulses.forEach(p=>{p.userData.t=(p.userData.t+dt*sp)%1;p.position.copy(e.curve.getPoint(p.userData.t*e.end));p.scale.setScalar(.6+e.w*.8)})});
   halo.scale.setScalar(reduce?1:1+.05*Math.sin(t*.002));
   N.forEach(n=>{const u=meshes[n.id].userData;
     const pulse=n.id===askId&&!reduce?1+.14*Math.sin(t*.006):1,pop=1+.25*u.flash;
@@ -924,14 +1036,30 @@ function frame(t){
     meshes[n.id].material.emissiveIntensity=.08+.8*u.flash+(n.id===askId?.25:0);
     u.flash=Math.max(0,u.flash-dt*(reduce?10:1.1))});
   renderer.render(scene,camera);
-  const w=stage.clientWidth,h=stage.clientHeight;
-  N.forEach(n=>{const m=meshes[n.id];m.getWorldPosition(tmp);const r=m.geometry.parameters.radius;
-    const d=place(labels[n.id],tmp,w,h,n.g==='core'?0:r*m.scale.x*28+10);
-    const el=labels[n.id],important=n.id===askId||n.id===sel||n.g==='core'||m.userData.flash>0;
-    const behind=narrow&&!important&&d<-dist-1.2;
-    el.style.pointerEvents=behind||quizzing?'none':'auto';
-    el.style.opacity=behind?0:important?1:el.dataset.dim?.25:Math.max(.55,Math.min(1,1.7+(d+dist)/-9)).toFixed(2)});
-  if(sel)E.forEach(e=>{if(chips[e.i].style.opacity==='1'){tmp.copy(e.curve.getPoint(.5));world.localToWorld(tmp);place(chips[e.i],tmp,w,h,0)}});
+  const w=stage.clientWidth,h=stage.clientHeight,boxes=[];
+  const fits=(x,y,bw,bh)=>{const r={l:x-bw/2-3,r:x+bw/2+3,t:y-bh/2-2,b:y+bh/2+2};if(boxes.some(o=>r.l<o.r&&r.r>o.l&&r.t<o.b&&r.b>o.t))return false;boxes.push(r);return true};
+  const items=N.map(n=>{const m=meshes[n.id];m.getWorldPosition(tmp);const r=RAD[n.g];
+    const el=labels[n.id],p=place(el,tmp,w,h,n.g==='core'?0:r*m.scale.x*28+10);
+    const pri=(n.id===askId||n.id===sel||n.g==='core'||m.userData.flash>0)?3:el.dataset.lit?2:el.dataset.dim?0:1;
+    return {n,el,p,pri};
+  }).sort((a,b)=>b.pri-a.pri||b.p.d-a.p.d);
+  items.forEach(({n,el,p,pri})=>{
+    if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight}
+    const ok=fits(p.x,p.y,el._w,el._h)||pri===3;
+    el.classList.toggle('hid',!ok);
+    el.style.pointerEvents=!ok||quizzing?'none':'auto';
+    el.style.opacity=pri>=2?1:el.dataset.dim?.25:Math.max(.55,Math.min(1,1.7+(p.d+dist)/-9)).toFixed(2);
+  });
+  E.forEach(e=>{const c=chips[e.i];if(c.style.opacity!=='1')return;
+    tmp.copy(e.curve.getPoint(e.end*.5));world.localToWorld(tmp);const p=place(c,tmp,w,h,0);
+    if(!c._w){c._w=c.offsetWidth;c._h=c.offsetHeight}
+    c.classList.toggle('hid',!fits(p.x,p.y,c._w,c._h));
+  });
+  TIERS.forEach(tr=>{tmp.set(0,tr.y,0);world.localToWorld(tmp);tmp.project(camera);
+    const y=(-tmp.y*.5+.5)*h;tr.el.style.transform=`translate(12px,${(y-12).toFixed(1)}px)`;
+    if(!tr.el._w){tr.el._w=tr.el.offsetWidth;tr.el._h=tr.el.offsetHeight}
+    const free=fits(12+tr.el._w/2,y,tr.el._w,tr.el._h);
+    tr.el.style.opacity=!free?0:(sel||selE||touring()||quizzing)?.35:1});
   requestAnimationFrame(frame);
 }
 update();requestAnimationFrame(frame);
