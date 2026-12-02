@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Wellbeing Network</title>
+<meta name="description" content="A 3D map of how your habits feed your wellbeing, and each other. Take the two-minute check-in and see your own network.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wellbeing.gavinmorris.ie/">
+<meta property="og:title" content="What really makes you feel better">
+<meta property="og:description" content="A 3D map of how your habits feed your wellbeing, and each other. Take the two-minute check-in and see your own network.">
+<meta property="og:image" content="https://wellbeing.gavinmorris.ie/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f5a524'/%3E%3Ccircle cx='12' cy='14' r='7' fill='%230fa585'/%3E%3Ccircle cx='52' cy='14' r='7' fill='%230fa585'/%3E%3Ccircle cx='14' cy='52' r='6' fill='%23ff6b3d'/%3E%3Ccircle cx='50' cy='52' r='6' fill='%23ff6b3d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -110,11 +121,11 @@ button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 .sum-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .panel{border:1px solid var(--line);border-radius:18px;padding:16px}
 .panel h3{font:600 14px Inter,sans-serif;margin:0 0 2px}.panel .sub{font-size:13px;color:var(--soft);margin:0 0 10px}
-.brow{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 6px;border:0;border-radius:10px;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.brow{display:grid;grid-template-columns:128px minmax(0,1fr) 86px;gap:10px;align-items:center;width:100%;padding:7px 6px;border:0;border-radius:10px;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
 .brow:hover{background:#f5f6f8}
-.brow b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow b{font-size:14px;font-weight:600;line-height:1.25}
 .brow .track{height:9px}
-.brow span{font-size:12.5px;font-weight:600;white-space:nowrap}
+.brow span{font-size:12.5px;font-weight:600;white-space:nowrap;text-align:right}
 .loops{display:grid;gap:10px}
 .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px;border-radius:14px}
 .chain .c{font:600 13px Inter,sans-serif;padding:5px 10px;border-radius:99px;background:#fff}
@@ -124,7 +135,47 @@ button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 .lever .num{width:44px;height:44px;border-radius:14px;background:var(--violet);color:#fff;display:grid;place-items:center;font:700 20px "Inter Tight",sans-serif}
 .lever h3{font:700 18px/1.2 "Inter Tight",sans-serif;margin:0 0 4px}.lever p{margin:0;color:#3d3566;font-size:15px}
 .sec-h{font:600 13px Inter,sans-serif;color:var(--soft);margin:22px 0 10px}
-@media(max-width:700px){.sum-top{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:96px minmax(0,1fr) auto;gap:8px}.brow span{font-size:12px}}
+@media(max-width:700px){.sum-top{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:100px minmax(0,1fr) 78px;gap:8px}.brow b{font-size:13.5px}.brow span{font-size:12px}}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:8px;font:700 15px "Inter Tight",sans-serif;letter-spacing:-.01em}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:-9px -5px 0 -2px var(--teal),9px -5px 0 -2px var(--teal)}
+.acct-btn{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:0 14px;min-height:42px;cursor:pointer}
+.acct-btn .dot{width:8px;height:8px;border-radius:50%;background:#c4c9cf}
+.acct-btn.on .dot{background:var(--teal)}
+dialog.acct{border:0;border-radius:22px;padding:0;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:0 24px 60px rgba(16,21,26,.25);color:var(--ink)}
+dialog.acct::backdrop{background:rgba(16,21,26,.45)}
+.dlg{padding:24px;position:relative}
+.dlg h2{font:700 22px/1.15 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 6px;padding-right:40px}
+.dlg p{color:var(--soft);font-size:14.5px;margin:0 0 14px}
+.dlg .btn{width:100%}
+.dlg .row .btn{width:auto;flex:1 1 auto}
+.code{font:700 clamp(24px,7vw,30px)/1 "Inter Tight",sans-serif;letter-spacing:.06em;text-align:center;background:#f4f1ff;color:#3c2a9e;border-radius:14px;padding:16px 10px;margin:4px 0 12px;user-select:all}
+.qr{display:grid;place-items:center;margin:6px 0 6px}.qr img{width:180px;height:180px;image-rendering:pixelated;border-radius:8px}
+.qrcap{text-align:center;font-size:13px;color:var(--soft);margin:0 0 14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px;margin:18px 0 12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.field{display:flex;gap:8px}
+.field input{flex:1;font:600 16px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;min-height:46px;color:var(--ink);min-width:0}
+.field input:focus{outline:none;border-color:var(--violet)}
+.field .btn{width:auto}
+.status{font-size:13.5px;margin:10px 0 0;min-height:1.2em}.status.err{color:var(--red)}.status.ok{color:#0b7a5f}
+.danger{background:none;border:0;color:var(--red);font:600 13.5px Inter,sans-serif;cursor:pointer;padding:8px 0;min-height:40px}
+.link-btn{background:none;border:0;color:var(--soft);font:500 13.5px Inter,sans-serif;cursor:pointer;padding:8px 0;min-height:40px;text-decoration:underline}
+.small{font-size:12.5px!important;color:var(--soft)}
+.checkin{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:0 0 14px}
+.trend{display:flex;gap:8px;height:120px;padding-top:4px}
+.tcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.tbar{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.tbar i{display:block;width:100%;max-width:34px;background:var(--violet);opacity:.45;border-radius:6px 6px 2px 2px}
+.tcol:last-child .tbar i{opacity:1}
+.tcol span{font-size:11.5px;color:var(--soft);white-space:nowrap}
+.support{background:#fff7ec;border:1px solid #f5a52455;border-radius:16px;padding:14px 16px;margin-top:14px;font-size:14.5px}
+.support b{display:block;margin-bottom:4px}
+.support a{color:var(--ink);font-weight:600;white-space:nowrap}
+.about{display:grid;gap:24px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:#fff;border-radius:24px;padding:clamp(20px,3vw,32px);margin-top:28px;box-shadow:0 1px 2px rgba(16,21,26,.04),0 12px 40px rgba(16,21,26,.07)}
+.about h2{font:700 21px/1.2 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.about p{margin:0 0 10px;color:var(--soft);max-width:62ch}
+.about a{color:var(--ink);font-weight:600}
+@media(max-width:700px){.about{grid-template-columns:minmax(0,1fr)}}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);padding:24px;text-align:center}
 @media(max-width:700px){
   .wrap{padding:0 12px}
@@ -151,6 +202,10 @@ button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 <body>
 <div class="wrap">
 <header>
+  <div class="topbar">
+    <span class="brand"><i></i>The Wellbeing Network</span>
+    <button class="acct-btn" id="acctBtn" aria-haspopup="dialog"><span class="dot"></span><span id="acctLbl">Account</span></button>
+  </div>
   <h1>What really makes you feel better</h1>
   <p class="lede">Drag to spin the network and pinch or scroll to zoom. Tap any node to open its card, then tap a link label to see how two things affect each other.</p>
 </header>
@@ -191,9 +246,24 @@ button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
   <div><h2>Why the quick fixes win tonight</h2><p>Scrolling, sugar and a drink pay out in minutes, so your brain learns to reach for them. But it adapts. Each hit buys a bit less, and the dip afterwards feeds anxiety, tiredness and cravings, which send you straight back for another one.</p></div>
   <div><h2>Why the slow habits win in the end</h2><p>Sleep, movement, people, daylight, good food and purpose rarely feel amazing in the moment. They hold each other up, though. Exercise deepens sleep, sleep gives you energy to train, and friends make goals feel worth chasing. Over months they raise the baseline that every ordinary day starts from.</p></div>
 </section>
+<section class="about" id="about">
+  <div>
+    <h2>About this project</h2>
+    <p>The Wellbeing Network is a small project by Gavin Morris, a web designer in Dublin. It draws on wellbeing research to show how everyday habits connect: what lifts you slowly, what gives a quick hit, and what quietly costs you later.</p>
+    <p>It’s a simplified model for reflection, not a diagnosis or medical advice. <a href="https://gavinmorris.ie">See more of my work at gavinmorris.ie →</a></p>
+  </div>
+  <div>
+    <h2>Your privacy</h2>
+    <p>Your answers stay on your device unless you create an access code. With a code, only your answers and the dates of your check-ins are stored. There’s no name, email or location, and you can delete it any time from Account.</p>
+    <p class="small">Need to talk to someone? Samaritans: <a href="tel:116123">116 123</a> (free, 24/7) · Text HELLO to <a href="sms:50808?body=HELLO">50808</a> (free, 24/7)</p>
+  </div>
+</section>
 <p class="fine">This is a simplified model for reflection, not medical advice. Link strengths are illustrative.</p>
 </div>
 
+<dialog class="acct" id="acct" aria-labelledby="acctTitle"><div class="dlg" id="acctBody"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -359,7 +429,35 @@ function analyse(p){
 }
 const quiz=document.getElementById('quiz');
 const vis=()=>Q.filter(q=>!(q.skip&&q.skip(A)));
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&typeof s==='object'?s:null}catch(e){return null}};
+const KEY2='wbnet-v2',MAXH=120;
+function getState(){
+  try{const s=JSON.parse(localStorage.getItem(KEY2)||'null');if(s&&Array.isArray(s.history))return s}catch(e){}
+  let old=null;try{old=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  return {code:null,history:old&&typeof old==='object'&&!Array.isArray(old)?[{t:new Date().toISOString(),a:old}]:[],updated:null};
+}
+let ST=getState();
+function saveState(){try{localStorage.setItem(KEY2,JSON.stringify(ST));localStorage.removeItem(KEY)}catch(e){}}
+const load=()=>{const h=ST.history;return h.length?{...h[h.length-1].a}:null};
+const mergeH=(a,b)=>{const m=new Map();[...a,...b].forEach(e=>e&&e.t&&m.set(e.t,e));return [...m.values()].sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0).slice(-MAXH)};
+const fmtDate=t=>new Date(t).toLocaleDateString('en-IE',{day:'numeric',month:'short'});
+function daysAgo(t){const d=Math.round((Date.now()-new Date(t))/864e5);return d<=0?'today':d===1?'yesterday':`${d} days ago`}
+function prevCheck(){
+  const h=ST.history.filter(e=>complete(e.a));if(h.length<2)return null;
+  const e=h[h.length-2];return {p:score(e.a),t:e.t};
+}
+function changesHTML(){
+  const pv=prevCheck();if(!pv)return '';
+  const items=[];
+  [...LONG,...DRAG].forEach(id=>{if(P[id]==null||pv.p[id]==null)return;const d=P[id]-pv.p[id];if(Math.abs(d)<.15)return;items.push({id,d,good:LONG.includes(id)?d>0:d<0})});
+  items.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  return `<div class="panel"><h3>Since your last check-in</h3><p class="sub">Compared with ${fmtDate(pv.t)}.</p>${items.length?`<div class="chips">${items.slice(0,8).map(x=>`<span class="pill2" style="background:${x.good?'#0fa5851a':'#e5484d1a'};color:${x.good?'#0b7a5f':'#b42d30'}">${x.d>0?'↑':'↓'} ${byId[x.id].label} · ${x.good?'better':'worse'}</span>`).join('')}</div>`:'<p style="margin:0">Much the same as last time. Steady is good.</p>'}</div>`;
+}
+function trendHTML(){
+  const pts=ST.history.filter(e=>complete(e.a)).slice(-8).map(e=>({t:e.t,v:score(e.a).wb}));
+  if(pts.length<2)return '';
+  return `<div class="panel"><h3>Your wellbeing baseline over time</h3><p class="sub">Each bar is one check-in. Taller is better.</p><div class="trend" role="img" aria-label="Wellbeing baseline over your last ${pts.length} check-ins">${pts.map(x=>`<div class="tcol"><div class="tbar"><i style="height:${Math.max(6,pct(x.v))}%"></i></div><span>${fmtDate(x.t)}</span></div>`).join('')}</div></div>`;
+}
+const SUPPORT=`<div class="support"><b>If anxiety or drinking feels hard to manage, you don’t have to sort it out alone.</b>Samaritans: <a href="tel:116123">116 123</a> (free, 24/7) · Text HELLO to <a href="sms:50808?body=HELLO">50808</a> (free, 24/7) · HSE Drugs and Alcohol Helpline: <a href="tel:1800459459">1800 459 459</a> (Mon–Fri, 9.30am–5.30pm) · or talk to your GP.</div>`;
 const complete=a=>a&&Q.filter(q=>!(q.skip&&q.skip(a))).every(q=>a[q.id]!=null);
 const pills=(ids,c)=>ids.map(id=>`<span class="pill2" style="background:${c}1a;color:${c}">${byId[id].label}</span>`).join('');
 const go=el=>el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
@@ -401,6 +499,7 @@ function renderQuiz(){
         <div class="bal"><div class="bal-h">What drags you down <em>${S.dw}</em></div><div class="track"><i style="width:${Math.max(4,pct(S.drag))}%;background:var(--red)"></i></div></div>
       </div>
     </div>
+    ${(()=>{const c=changesHTML()+trendHTML();return c?`<div class="checkin">${c}</div>`:''})()}
     <div class="sum-grid">
       <div class="panel"><h3>Your lasting habits</h3><p class="sub">Longer bar = stronger for you. Tap one to see it on the model.</p>${longSorted.map(brow).join('')}</div>
       <div class="panel"><h3>Your quick fixes and costs</h3><p class="sub">Longer bar = a bigger part of your week.</p>${dragSorted.map(brow).join('')}</div>
@@ -408,12 +507,12 @@ function renderQuiz(){
     ${R.loops.length||R.good.length?`<p class="sec-h">Loops running in your life</p><div class="loops">${R.loops.map(l=>chain(l,'#b42d30','#fdeeee')).join('')}${R.good.map(l=>chain(l,'#0b7a5f','#e6f6f1')).join('')}</div>
     <p class="note">Red loops pull you down a little more each time round. Green loops lift you up a little more each time.</p>`:''}
     <div class="lever"><div class="num">1</div><div>${R.lever?`<h3>Your biggest lever: ${byId[R.lever].label}</h3><p>${TIPS[R.lever]}</p>`:'<h3>Keep doing what works</h3><p>Your network looks balanced. Protect your sleep, people and movement, because they hold everything else up.</p>'}</div></div>
-    ${R.care?'<p class="note">If anxiety or drinking feels hard to manage, talking to your GP or someone you trust is a good next step.</p>':''}
-    <div class="row" style="justify-content:flex-start;margin-top:16px"><button class="btn" data-q="show">See it on the model</button><button class="btn ghost" data-q="start">Retake</button><button class="btn ghost" data-q="clear">Clear my answers</button></div>
-    <p class="note">Your answers are saved only on this device.</p>`;
+    ${R.care?SUPPORT:''}
+    <div class="row" style="justify-content:flex-start;margin-top:16px"><button class="btn" data-q="show">See it on the model</button><button class="btn" data-q="share" style="background:var(--violet)">Share my snapshot</button><button class="btn ghost" data-q="start">Check in again</button><button class="btn ghost" data-q="acct">${ST.code?'Account':'Save to other devices'}</button></div>
+    <p class="note" id="saveNote">${ST.code?`Saved to your account (${ST.code}). Last check-in ${daysAgo(ST.history[ST.history.length-1].t)}.`:'Saved on this device only. Open Account to get an access code and use it on your other devices.'} <button class="link-btn" data-q="clear">Clear from this device</button></p>`;
     return;
   }
-  quiz.innerHTML=`<div class="row"><div><h2>Map your own network</h2><p class="lede">${Q.length} quick questions on sleep, drink, movement and meaning, about two minutes. The model lights up live as you answer. Your answers stay on this device.</p></div><button class="btn" data-q="start">Start</button></div>`;
+  quiz.innerHTML=`<div class="row"><div><h2>Map your own network</h2><p class="lede">${Q.length} quick questions on sleep, drink, movement and meaning, about two minutes. The model lights up live as you answer. Your answers stay on this device.</p></div><div class="row"><button class="btn" data-q="start">Start</button><button class="btn ghost" data-q="acct">I have an access code</button></div></div>`;
 }
 function askCurrent(){const q=vis()[qi];hooks.focus(q?q.n:null)}
 function startQuiz(){
@@ -426,8 +525,8 @@ function endQuiz(){
 }
 function finish(){
   endQuiz();P=score(A);R=analyse(P);you=true;
-  try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}
-  hooks.apply();renderQuiz();go(quiz);
+  ST.history=mergeH(ST.history,[{t:new Date().toISOString(),a:{...A}}]);saveState();
+  hooks.apply();renderQuiz();go(quiz);syncUp();
 }
 quiz.addEventListener('click',ev=>{
   const nb=ev.target.closest('[data-n]');if(nb){you=true;hooks.apply();hooks.pick(nb.dataset.n);go(stage);return}
@@ -447,8 +546,185 @@ quiz.addEventListener('click',ev=>{
   else if(a==='back'){qi=Math.max(0,qi-1);renderQuiz();askCurrent()}
   else if(a==='cancel'){endQuiz();A=backup||{};if(complete(A)){P=score(A);R=analyse(P);you=true}else{A={};P=null;R=null;you=false}hooks.apply();renderQuiz()}
   else if(a==='show'){you=true;hooks.apply();hooks.pick(R&&R.lever);go(stage)}
-  else if(a==='clear'){try{localStorage.removeItem(KEY)}catch(e){}A={};P=null;R=null;you=false;hooks.apply();renderQuiz()}
+  else if(a==='clear'){
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=ST.code?'Tap again to clear (your account copy stays)':'Tap again to clear';return}
+    ST={code:null,history:[],updated:null};saveState();applyHistory();renderAcct();
+  }
+  else if(a==='acct')openAcct();
+  else if(a==='share')shareCard(b);
 });
+
+function applyHistory(){
+  if(quizzing)return;
+  const a=load();
+  if(complete(a)){A=a;P=score(A);R=analyse(P);you=true}else{A={};P=null;R=null;you=false}
+  hooks.apply();renderQuiz();
+}
+
+/* ---------- Account: access code, QR and sync ---------- */
+const acct=document.getElementById('acct'),acctBody=document.getElementById('acctBody'),acctBtn=document.getElementById('acctBtn'),acctLbl=document.getElementById('acctLbl');
+const CODE_RE=/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+let pendingCode=null,acctMsg={t:'',k:''},busy=false;
+const normCode=s=>{const c=(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');return c.length===12?`${c.slice(0,4)}-${c.slice(4,8)}-${c.slice(8)}`:c};
+const codeURL=c=>`${location.origin}${location.pathname}?code=${c}`;
+const OFFLINE='Couldn’t reach the server. Check your connection and try again.';
+async function api(method,code,body){
+  const r=await fetch('/api/account'+(code?'?code='+encodeURIComponent(code):''),{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok){const err=new Error(d&&d.error?d.error:OFFLINE);err.status=r.status;throw err}
+  return d||{};
+}
+function renderAcctBtn(){acctBtn.classList.toggle('on',!!ST.code);acctLbl.textContent=ST.code?'Account · synced':'Account'}
+function setMsg(t,k){acctMsg={t,k};renderAcct()}
+async function run(fn){
+  busy=true;acctMsg={t:'',k:''};renderAcct();
+  try{await fn()}catch(e){acctMsg={t:e&&e.status?e.message:OFFLINE,k:'err'}}
+  busy=false;renderAcct();
+}
+function renderAcct(){
+  renderAcctBtn();
+  const msg=`<p class="status ${acctMsg.k}" role="status">${acctMsg.t}</p>`;
+  const close='<button class="x" data-ac="close" aria-label="Close">×</button>';
+  if(pendingCode&&pendingCode!==ST.code){
+    acctBody.innerHTML=`${close}<h2 id="acctTitle">Open your saved results?</h2>
+    <p>This link carries the access code below. Opening it loads your check-ins on this device${ST.history.length&&!ST.code?' and adds the ones already here':''}.</p>
+    <div class="code">${pendingCode}</div>
+    <button class="btn" data-ac="restore" data-code="${pendingCode}" ${busy?'disabled':''}>${busy?'Opening…':'Open my results'}</button>
+    <button class="link-btn" data-ac="dismiss">Not now</button>${msg}`;
+    return;
+  }
+  if(!ST.code){
+    acctBody.innerHTML=`${close}<h2 id="acctTitle">Your account</h2>
+    <p>No sign-up needed. Create an access code to keep your check-ins safe and open them on your other devices. Only your answers and their dates are stored, never your name or email.</p>
+    <button class="btn" data-ac="create" ${busy?'disabled':''}>${busy?'Creating…':'Create my access code'}</button>
+    <div class="or">Already have a code?</div>
+    <form class="field" id="codeForm"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="XXXX-XXXX-XXXX" aria-label="Access code"><button class="btn ghost" ${busy?'disabled':''}>Open</button></form>${msg}`;
+    return;
+  }
+  let qr='';
+  if(window.qrcode){try{const q=qrcode(0,'M');q.addData(codeURL(ST.code));q.make();qr=`<div class="qr"><img alt="QR code that opens your results on another device" src="${q.createDataURL(6,2)}"></div><p class="qrcap">Scan with your other device’s camera to open your results there.</p>`}catch(e){}}
+  const n=ST.history.length;
+  acctBody.innerHTML=`${close}<h2 id="acctTitle">Your access code</h2>
+  <p>Use this code on any device to see and add to your check-ins. Keep it private, like a password: anyone with it can see your answers.</p>
+  <div class="code">${ST.code}</div>${qr}
+  <div class="row"><button class="btn ghost" data-ac="copy">Copy code</button><button class="btn ghost" data-ac="copylink">Copy link</button><button class="btn ghost" data-ac="sync" ${busy?'disabled':''}>${busy?'Syncing…':'Sync now'}</button></div>
+  <p class="small" style="margin:12px 0 0">${n} check-in${n===1?'':'s'} saved${ST.updated?` · last synced ${daysAgo(ST.updated)}`:''}.</p>${msg}
+  <div class="row" style="justify-content:space-between;margin-top:6px"><button class="link-btn" data-ac="signout">Sign out of this device</button><button class="danger" data-ac="delete">Delete my account</button></div>`;
+}
+async function createAcct(){
+  const d=await api('POST',null,{history:ST.history});
+  ST.code=d.code;ST.updated=d.updated;saveState();
+  acctMsg={t:'Your access code is ready. Save it somewhere safe, or scan the QR code on your other device.',k:'ok'};
+  renderQuiz();
+}
+async function restoreAcct(code){
+  const d=await api('GET',code),remote=d.history||[];
+  const local=ST.code&&ST.code!==code?[]:ST.history;
+  const merged=mergeH(local,remote);
+  ST={code,history:merged,updated:d.updated||null};
+  if(merged.length>remote.length){const u=await api('PUT',code,{history:merged});ST.updated=u.updated}
+  saveState();pendingCode=null;applyHistory();
+  acctMsg={t:merged.length?'Your results are loaded on this device.':'Signed in. Take the check-in and it will save to your account.',k:'ok'};
+}
+async function syncBoth(silent){
+  if(!ST.code)return;
+  const d=await api('GET',ST.code),remote=d.history||[];
+  const merged=mergeH(ST.history,remote);
+  ST.history=merged;ST.updated=d.updated||null;
+  if(merged.length>remote.length||JSON.stringify(merged)!==JSON.stringify(remote)){const u=await api('PUT',ST.code,{history:merged});ST.updated=u.updated}
+  saveState();applyHistory();renderAcctBtn();
+  if(!silent)acctMsg={t:'Up to date.',k:'ok'};
+}
+function syncUp(){if(ST.code)syncBoth(true).catch(()=>{})}
+function openAcct(){acctMsg={t:'',k:''};renderAcct();if(acct.showModal){if(!acct.open)acct.showModal()}else acct.setAttribute('open','')}
+acctBtn.addEventListener('click',openAcct);
+acct.addEventListener('click',e=>{if(e.target===acct)acct.close()});
+acctBody.addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const v=normCode(document.getElementById('codeIn').value);
+  if(!CODE_RE.test(v)){setMsg('That code doesn’t look right. It’s 12 letters and numbers, like ABCD-EF23-GH45.','err');return}
+  run(()=>restoreAcct(v));
+});
+acctBody.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-ac]');if(!b)return;
+  const a=b.dataset.ac;
+  if(a==='close'){acct.close();return}
+  if(a==='dismiss'){pendingCode=null;setMsg('','');return}
+  if(a==='copy'||a==='copylink'){
+    const txt=a==='copy'?ST.code:codeURL(ST.code);
+    try{await navigator.clipboard.writeText(txt);setMsg(a==='copy'?'Code copied.':'Link copied. Open it on your other device.','ok')}
+    catch(e){setMsg('Couldn’t copy automatically. Press and hold the code to copy it.','err')}
+    return;
+  }
+  if(a==='create'){run(createAcct);return}
+  if(a==='restore'){run(()=>restoreAcct(b.dataset.code));return}
+  if(a==='sync'){run(()=>syncBoth(false));return}
+  if(a==='signout'){
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to sign out (your account stays saved)';return}
+    ST={code:null,history:[],updated:null};saveState();applyHistory();setMsg('Signed out of this device. Enter your code any time to bring your results back.','ok');return;
+  }
+  if(a==='delete'){
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete for good';return}
+    run(async()=>{await api('DELETE',ST.code);ST={code:null,history:ST.history,updated:null};saveState();renderQuiz();acctMsg={t:'Your account has been deleted. Your results are still on this device only.',k:'ok'}});
+  }
+});
+
+/* ---------- Shareable snapshot image ---------- */
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function lines(g,text,maxW){const out=[];let cur='';text.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(g.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur);return out}
+function drawCard(){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d'),S=summary(),x=104,iw=W-2*x;
+  const T='"Inter Tight", Inter, system-ui, sans-serif',B='Inter, system-ui, sans-serif';
+  g.fillStyle='#f5f6f8';g.fillRect(0,0,W,H);
+  rr(g,44,44,W-88,H-88,40);g.fillStyle='#fff';g.fill();
+  let y=150;
+  [['#0fa585',-16,-8,8],['#0fa585',16,-8,8],['#f5a524',0,4,12]].forEach(([col,dx,dy,r])=>{g.beginPath();g.arc(x+18+dx,y-12+dy,r,0,7);g.fillStyle=col;g.fill()});
+  g.fillStyle='#10151a';g.font=`700 30px ${T}`;g.fillText('The Wellbeing Network',x+52,y);
+  y+=62;g.fillStyle='#7c5cff';g.font=`600 26px ${B}`;
+  const last=ST.history.length?ST.history[ST.history.length-1].t:new Date().toISOString();
+  g.fillText(`My snapshot · ${fmtDate(last)}`,x,y);
+  y+=78;g.fillStyle='#10151a';g.font=`700 54px ${T}`;
+  lines(g,S.text,iw).slice(0,4).forEach(l=>{g.fillText(l,x,y);y+=64});
+  y+=22;
+  [['What lifts you',S.lw,S.lift,'#0fa585'],['What drags you down',S.dw,S.drag,'#e5484d']].forEach(([lab,word,v,col])=>{
+    g.font=`600 28px ${B}`;g.fillStyle='#10151a';g.textAlign='left';g.fillText(lab,x,y);
+    g.fillStyle='#5d6670';g.font=`500 26px ${B}`;g.textAlign='right';g.fillText(word,x+iw,y);g.textAlign='left';
+    rr(g,x,y+18,iw,20,10);g.fillStyle='#eceef2';g.fill();
+    rr(g,x,y+18,Math.max(24,iw*(v||0)),20,10);g.fillStyle=col;g.fill();
+    y+=86;
+  });
+  y+=10;
+  const colW=(iw-40)/2,good=[...LONG].sort((a,b)=>P[b]-P[a]).filter(id=>P[id]>=.4).slice(0,3),bad=[...DRAG].sort((a,b)=>P[b]-P[a]).filter(id=>P[id]>=.3).slice(0,3);
+  [[x,'Going well',good,'#0fa585','Nothing strong yet'],[x+colW+40,'Pulling me down',bad,'#e5484d','Not much at all']].forEach(([cx,h,ids,col,empty])=>{
+    let yy=y;g.fillStyle='#5d6670';g.font=`600 24px ${B}`;g.fillText(h,cx,yy);yy+=46;
+    g.font=`600 30px ${B}`;
+    (ids.length?ids.map(id=>byId[id].label):[empty]).forEach(t=>{g.beginPath();g.arc(cx+8,yy-10,8,0,7);g.fillStyle=ids.length?col:'#c4c9cf';g.fill();g.fillStyle='#10151a';g.fillText(t,cx+28,yy);yy+=48});
+  });
+  y+=46+48*3+20;
+  g.font=`500 28px ${B}`;
+  const tip=R.lever?TIPS[R.lever]:'Protect your sleep, people and movement, because they hold everything else up.';
+  const tl=lines(g,tip,iw-64).slice(0,4),bh=40+40+tl.length*40+28;
+  rr(g,x,y,iw,bh,28);g.fillStyle='#f4f1ff';g.fill();
+  g.fillStyle='#3c2a9e';g.font=`700 32px ${T}`;g.fillText(R.lever?`My biggest lever: ${byId[R.lever].label}`:'Keep doing what works',x+32,y+58);
+  g.fillStyle='#3d3566';g.font=`500 28px ${B}`;tl.forEach((l,i)=>g.fillText(l,x+32,y+106+i*40));
+  g.fillStyle='#5d6670';g.font=`500 26px ${B}`;g.fillText('Map your own network at wellbeing.gavinmorris.ie',x,H-100);
+  return c;
+}
+async function shareCard(btn){
+  if(!R)return;
+  const old=btn.textContent;btn.textContent='Making your image…';btn.disabled=true;
+  try{
+    try{await Promise.all(['700 54px "Inter Tight"','600 28px Inter','500 26px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+    const c=drawCard(),blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],'my-wellbeing-snapshot.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'My wellbeing snapshot',text:'Map your own network at https://wellbeing.gavinmorris.ie'})}catch(e){}
+    } else {
+      const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='my-wellbeing-snapshot.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    }
+  } finally {btn.textContent=old;btn.disabled=false}
+}
 
 function visible(e){
   if(filter==='build')return e.k==='build';
@@ -656,7 +932,16 @@ function frame(t){
 update();requestAnimationFrame(frame);
 }
 {const s=load();if(complete(s)){A=s;P=score(A);R=analyse(P);you=true;hooks.apply()}}
-renderQuiz();
+saveState();renderQuiz();renderAcctBtn();
+{
+  const q=new URLSearchParams(location.search).get('code');
+  if(q){
+    const c=normCode(q);
+    try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+    if(CODE_RE.test(c)&&c!==ST.code){pendingCode=c;openAcct()}
+  }
+  if(ST.code&&!pendingCode)syncUp();
+}
 }
 </script>
 </body>
