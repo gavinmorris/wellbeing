@@ -205,6 +205,30 @@ body.quizzing .reset{display:none}
 .loopchip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .loopchip.good{border-color:#0fa58566}
 @media(max-width:700px){.reset{left:10px;bottom:10px}.tier{font-size:11px}}
+.top-actions{display:flex;gap:8px;flex:none}
+dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;width:min(460px,100%);border:0;padding:0;background:#fff;color:var(--ink);box-shadow:-20px 0 60px rgba(16,21,26,.18)}
+dialog.drawer::backdrop{background:rgba(16,21,26,.4)}
+dialog.drawer[open]{animation:slidein .28s ease-out}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){dialog.drawer[open]{animation:none}}
+.drawer-in{padding:26px 24px 40px;position:relative}
+.drawer-in h2{font:700 26px/1.12 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 10px;padding-right:40px}
+.res-lede{color:var(--soft);font-size:15.5px;margin:0 0 20px}
+.study{border:1px solid var(--line);border-left:0;border-radius:16px;padding:16px 16px 14px;margin-bottom:12px;position:relative;overflow:hidden}
+.study::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.study-h{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.study .num{width:32px;height:32px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;font:700 15px "Inter Tight",sans-serif;flex:none}
+.study h3{font:700 18px/1.2 "Inter Tight",sans-serif;margin:0}
+.study .who{font-size:13px;color:var(--soft);margin:2px 0 0}
+.study p{margin:0 0 8px;font-size:15px}
+.study .try{background:#f7f8fa;border-radius:10px;padding:8px 10px;font-size:14.5px}
+.study .src{font-size:13px;color:var(--soft)}
+.loop-sum{background:#f4f1ff;border-radius:16px;padding:16px;margin:18px 0 12px}
+.loop-sum h3{font:700 17px "Inter Tight",sans-serif;margin:0 0 6px;color:#3c2a9e}
+.loop-sum p{margin:0 0 8px;font-size:15px;color:#3d3566}.loop-sum p:last-child{margin:0}
+.caveat{font-size:13.5px;color:var(--soft);margin:0}
+.res-link{margin-top:2px;font:600 13.5px Inter,sans-serif;border:0;background:#e6f6f1;color:#0b7a5f;border-radius:10px;padding:0 12px;min-height:38px;cursor:pointer}
+@media(max-width:700px){dialog.drawer{width:100%}.top-actions{gap:6px}.top-actions .acct-btn{padding:0 10px;font-size:13.5px;min-height:38px}.brand{font-size:14px}}
 .fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);padding:24px;text-align:center}
 @media(max-width:700px){
   .wrap{padding:0 12px}
@@ -233,7 +257,10 @@ body.quizzing .reset{display:none}
 <header>
   <div class="topbar">
     <span class="brand"><i></i>The Wellbeing Network</span>
-    <button class="acct-btn" id="acctBtn" aria-haspopup="dialog"><span class="dot"></span><span id="acctLbl">Account</span></button>
+    <div class="top-actions">
+      <button class="acct-btn" id="researchBtn" aria-haspopup="dialog">Research</button>
+      <button class="acct-btn" id="acctBtn" aria-haspopup="dialog"><span class="dot"></span><span id="acctLbl">Account</span></button>
+    </div>
   </div>
   <h1>What really makes you feel better</h1>
   <p class="lede">Drag to spin the network and pinch or scroll to zoom. Tap any node to open its card, then tap a link label to see how two things affect each other.</p>
@@ -293,6 +320,49 @@ body.quizzing .reset{display:none}
 </div>
 
 <dialog class="acct" id="acct" aria-labelledby="acctTitle"><div class="dlg" id="acctBody"></div></dialog>
+
+<dialog class="drawer" id="research" aria-labelledby="resTitle">
+  <div class="drawer-in">
+    <button class="x" data-close-research aria-label="Close">×</button>
+    <span class="tag" style="background:#0fa5851f;color:#0b7a5f">What the research says</span>
+    <h2 id="resTitle">Fulfilment points outward</h2>
+    <p class="res-lede">Three well-known lines of research point the same way: people tend to be happiest when their attention is turned outward, towards other people, rather than inward towards their own comfort.</p>
+
+    <article class="study" style="--c:#0fa585">
+      <div class="study-h"><span class="num">1</span><div><h3>Connection</h3><p class="who">Harvard Study of Adult Development</p></div></div>
+      <p>Close relationships are the base everything else rests on. In this study, which has followed people for over 80 years, the quality of people’s relationships was one of the strongest signs of how happy and healthy they would be later in life.</p>
+      <p class="try"><b>Try:</b> one real conversation this week with someone you’re close to.</p>
+      <a class="src" href="https://www.adultdevelopmentstudy.org/" target="_blank" rel="noopener">About the study ↗</a>
+    </article>
+
+    <article class="study" style="--c:#7c5cff">
+      <div class="study-h"><span class="num">2</span><div><h3>Giving</h3><p class="who">Dunn, Aknin and Norton</p></div></div>
+      <p>Spending time or money on other people tends to lift mood more than spending it on yourself. Giving builds relationships and gives you a sense that you matter to someone.</p>
+      <p class="try"><b>Try:</b> a small, unplanned kindness: a coffee, a favour, an hour of your time.</p>
+      <a class="src" href="https://doi.org/10.1126/science.1150952" target="_blank" rel="noopener">Spending money on others promotes happiness (Science, 2008) ↗</a>
+    </article>
+
+    <article class="study" style="--c:#ff6b3d">
+      <div class="study-h"><span class="num">3</span><div><h3>Forgiveness</h3><p class="who">Everett Worthington and Fred Luskin</p></div></div>
+      <p>Forgiving repairs relationships when they’re hurt, so a grudge doesn’t slowly eat away at them, or at you. Their programmes have been linked with less stress, anger and hurt.</p>
+      <p class="try"><b>Try:</b> name one grudge you’re carrying and what it’s costing you to keep it.</p>
+    </article>
+
+    <article class="study" style="--c:#f5a524">
+      <div class="study-h"><span class="num">4</span><div><h3>Gratitude</h3><p class="who">Emmons and McCullough</p></div></div>
+      <p>Gratitude is how you notice what you already have, especially the people in your life. Regularly counting blessings has been linked with feeling better about life.</p>
+      <p class="try"><b>Try:</b> write down three good things at the end of the day.</p>
+      <a class="src" href="https://doi.org/10.1037/0022-3514.84.2.377" target="_blank" rel="noopener">Counting blessings versus burdens (2003) ↗</a>
+    </article>
+
+    <div class="loop-sum">
+      <h3>How they fit together</h3>
+      <p><b>Build connection, give freely, let go of grudges and notice the good.</b> Each one strengthens the others: giving deepens relationships, forgiving protects them, and gratitude helps you notice them.</p>
+      <p>These are things you do, not things you have, so they’re open to anyone, whatever their commute or bank balance.</p>
+    </div>
+    <p class="caveat"><b>An honest caveat:</b> the Harvard findings are correlational, and most of these effects are real but modest. They’re habits that pay off over years, not quick fixes.</p>
+  </div>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -753,6 +823,13 @@ async function shareCard(btn){
   } finally {btn.textContent=old;btn.disabled=false}
 }
 
+/* ---------- Research side panel ---------- */
+const research=document.getElementById('research');
+function openResearch(){if(research.showModal){if(!research.open)research.showModal()}else research.setAttribute('open','');research.scrollTop=0}
+document.getElementById('researchBtn').addEventListener('click',openResearch);
+research.addEventListener('click',e=>{if(e.target===research||e.target.closest('[data-close-research]'))research.close()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-research]'))openResearch()});
+
 function visible(e){
   if(filter==='build')return e.k==='build';
   if(filter==='spike')return e.k==='spike';
@@ -805,7 +882,7 @@ function renderCard(){
     const n=byId[sel],links=E.filter(e=>(e.a===sel||e.b===sel)&&visible(e));
     card.innerHTML=`<button class="x" data-close aria-label="Close">×</button>
     <span class="tag" style="background:${CSS[n.g]}1f;color:${CSS[n.g]}">${GROUP[n.g]}</span>
-    <h2>${n.label}</h2>${known(sel)?`<div class="you" style="color:${lvl(sel)[1]}">${lvl(sel)[0]}</div>`:''}<p>${n.d}</p>${you&&R&&R.lever===sel?`<p><b>Your biggest lever:</b> ${TIPS[sel]}</p>`:''}
+    <h2>${n.label}</h2>${known(sel)?`<div class="you" style="color:${lvl(sel)[1]}">${lvl(sel)[0]}</div>`:''}<p>${n.d}</p>${sel==='rel'?'<p><button class="res-link" data-research>What the research says about connection →</button></p>':''}${you&&R&&R.lever===sel?`<p><b>Your biggest lever:</b> ${TIPS[sel]}</p>`:''}
     <h3>${links.length} relationship${links.length===1?'':'s'}. Tap one to see how they connect</h3>
     ${links.map(e=>{const out=e.a===sel,other=out?e.b:e.a;return `<button class="rel" data-e="${e.i}"><span class="pill" style="background:${CSS[e.k]}">${out?e.v:'← '+e.v}</span><b>${out?'':'from '}${byId[other].label}</b><span>${e.t.split('. ')[0].replace(/\.$/,'')}.</span></button>`}).join('')}`;
   } else if(you&&P){
